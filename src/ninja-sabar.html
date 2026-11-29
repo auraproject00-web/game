@@ -268,6 +268,10 @@ class AudioEngine {
       case 'thud': this.tone('sine', 110, 40, 0.25, 0.5); this.noise(0.15, 0.4, 800, 100); break;
       case 'ui': this.tone('square', 660, 880, 0.06, 0.14); break;
       case 'kitsune': this.tone('square', 1400, 1100, 0.07, 0.16); this.tone('square', 1400, 1100, 0.07, 0.16, 0.14); this.tone('sine', 300, 1200, 0.5, 0.2, 0.25, 30); break;
+      case 'drum': this.tone('sine', 110, 45, 0.28, 0.6); this.noise(0.12, 0.35, 900, 120); break;
+      case 'taiko': for (let i = 0; i < 5; i++) this.tone('sine', 140, 70, 0.08, 0.3, i * 0.05); break;
+      case 'kodok': this.tone('square', 180, 120, 0.12, 0.2); this.tone('square', 150, 90, 0.16, 0.2, 0.13); break;
+      case 'slurp': this.tone('sawtooth', 900, 200, 0.14, 0.14); break;
       case 'snap': this.noise(0.12, 0.6, 6000, 1500, 'highpass'); this.tone('square', 900, 120, 0.25, 0.2, 0.05); break;
       case 'zap': this.noise(0.15, 0.35, 5000, 2000, 'highpass'); this.tone('sawtooth', 880, 220, 0.15, 0.12); break;
     }
@@ -319,6 +323,7 @@ const SPR_SRC = {
     'GGGGGGGGGG', 'GGGGGGGGGG'],
   shurikenA: ['...g...', '...gG..', 'GgGkgg.', '.ggkgg.', '.ggkGgG', '..Gg...', '...g...'],
   shurikenB: ['g.....G', '.gg.gG.', '.Ggkgg.', '..gkg..', '.ggkgG.', '.Gg.gg.', 'G.....g'],
+  frog: ['..ww....ww..', '.wkw....wkw.', '.lLLLLLLLLl.', 'lLlLLLLLLlLl', 'LLLLrrrrLLLL', '.LLLLLLLLLL.', 'LL.lL..Ll.LL'],
   fox: [
     '.w.w..........', '.wrww.......c.', 'wwkwww....wwcc', 'rwwwwww..wwwwc', '.wwwwwwwwwww..', '..wwwwwwwwww..',
     '..wwWwwwwWw...', '..w.w....w.w..', '..k.k....k.k..'],
@@ -350,7 +355,7 @@ const PixelRenderer = {
     sp.chicken = mk(S.chicken, PAL, true); sp.chickenMad = mk(S.chickenMad, PAL, true);
     sp.samurai = mk(S.samurai, PAL, true); sp.samuraiScared = mk(S.samuraiScared, PAL, true);
     sp.lantern = mk(S.lantern, PAL, true);
-    sp.fox = mk(S.fox, PAL, true); sp.shA = mk(S.shurikenA, PAL, true); sp.shB = mk(S.shurikenB, PAL, true);
+    sp.frog = mk(S.frog, PAL, true); sp.fox = mk(S.fox, PAL, true); sp.shA = mk(S.shurikenA, PAL, true); sp.shB = mk(S.shurikenB, PAL, true);
     sp.ground = this.groundTile();
     this.layers = Scenery.build();
   },
@@ -981,6 +986,62 @@ class Kitsune extends Ob {
   }
 }
 
+// 18. Tongue frog: tongue lashes out at head height (slide under it). Then the frog leaps:
+//     away if you are on the ground, straight up at you if you are in the air.
+class Kodok extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'kodok'; this.tongue = 0; this.fy = 0; this.fvy = 0; this.fvx = 0; this.fx = x; this.away = false; }
+  update(dt) {
+    super.update(dt); const s = this.w.speed, p = this.p;
+    if (this.st === 'idle' && this.d < 75 + s * 0.25) { this.set('tongue'); this.trigger('kodok'); }
+    if (this.st === 'tongue') {
+      this.tongue = Math.min(70, this.stT / 0.12 * 70);
+      if (this.d < 34) { this.set('leap'); this.tongue = 0; this.away = p.onGround; this.fvy = this.away ? -420 : -470; this.fvx = this.away ? 170 : -40; this.w.emit(this.away ? 'boing' : 'slurp', {}); }
+    }
+    if (this.st === 'leap') { this.fvy += PHYS.g * dt; this.fy += this.fvy * dt; this.fx += this.fvx * dt; if (this.fy >= 0) { this.fy = 0; this.fvx = 0; this.set('sit'); } }
+    this.boxes = [];
+    if (!(this.away && this.st !== 'tongue' && this.st !== 'idle')) this.boxes.push({ x: this.fx + 1, y: GY - 8 + this.fy, w: 11, h: 8 });
+    if (this.tongue > 1) this.boxes.push({ x: this.fx - this.tongue, y: 160, w: this.tongue, h: 4 });
+  }
+  right() { return Math.max(this.x, this.fx) + 20; }
+  draw(r) {
+    const x = this.x; r.px(x - 3, GY - 3, 19, 3, '#7d8494'); r.px(x - 2, GY - 4, 17, 1, '#a7adb8');
+    if (this.away && this.st !== 'idle' && this.st !== 'tongue') { if (this.fy < -4 || this.st === 'leap') r.spr('frog', this.fx, GY - 10 + this.fy - 3); return; }
+    const puff = this.st === 'idle' && Math.floor(this.t * 2) % 3 === 0 ? 1 : 0;
+    r.spr('frog', this.fx, GY - 10 + this.fy - 3 - puff);
+    if (puff) r.px(this.fx + 4, GY - 4, 5, 3, '#f7c6d6');
+    if (this.tongue > 1) { r.px(this.fx - this.tongue, 161, this.tongue + 2, 2, '#e8607a'); r.px(this.fx - this.tongue - 2, 160, 4, 4, '#ff8aa0'); }
+    if (this.st === 'tongue' && this.stT < 0.5) r.label(this.fx + 6, GY - 24, 'SLURP!', '#ff8aa0', 3.6);
+    if (this.st === 'leap' && !this.away) r.label(this.fx + 6, GY - 30 + this.fy, 'HAP!', '#fff', 4);
+  }
+}
+
+// 19. Taiko: a haunted drum sends ground shockwaves; two on the beat, the third late.
+class Taiko extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'taiko'; this.waves = []; this.beats = [0, 0.45, 1.25]; this.bi = 0; this.hitT = 0; }
+  update(dt) {
+    super.update(dt); const s = this.w.speed;
+    if (this.st === 'idle' && this.d < s * 1.2 + 80) { this.set('play'); this.trigger('taiko'); }
+    if (this.st === 'play') {
+      while (this.bi < this.beats.length && this.stT >= this.beats[this.bi]) { this.waves.push({ x: this.x - 4 }); this.bi++; this.hitT = 0.12; this.w.emit('drum', { x: this.x }); }
+      if (this.bi >= this.beats.length && this.waves.every(v => v.x < this.p.x - 80)) this.set('done');
+    }
+    if (this.hitT > 0) this.hitT -= dt;
+    for (const v of this.waves) v.x -= 130 * dt;
+    this.boxes = this.waves.filter(v => v.x > this.p.x - 80).map(v => ({ x: v.x, y: GY - 6, w: 6, h: 6 }));
+  }
+  right() { return this.x + 34; }
+  draw(r) {
+    const x = this.x, hit = this.hitT > 0 ? 1 : 0;
+    r.px(x + 2, GY - 6, 2, 6, '#5a3a24'); r.px(x + 20, GY - 6, 2, 6, '#5a3a24'); r.px(x + 2, GY - 7, 20, 2, '#5a3a24');
+    r.px(x + 1, GY - 25 - hit, 22, 18, '#8a3a24'); r.px(x + 1, GY - 25 - hit, 22, 2, '#a8543a'); r.px(x + 1, GY - 18 - hit, 22, 3, '#d8342c');
+    for (let i = 3; i < 22; i += 5) r.px(x + i, GY - 24 - hit, 1, 1, '#f2b632');
+    r.px(x - 1, GY - 23 - hit, 3, 14, '#f4e9d0'); r.px(x - 1, GY - 17 - hit, 3, 2, '#1a1423');
+    const a = this.hitT > 0 ? 0 : 3; r.px(x + 24, GY - 34 + a, 2, 10, '#c8a060'); r.px(x - 7, GY - 30 + a, 6, 2, '#c8a060');
+    if (this.hitT > 0) r.label(x + 10, GY - 40, this.bi === this.beats.length ? 'DUNG!!' : 'DUNG', '#ffe08a', this.bi === this.beats.length ? 5 : 4);
+    for (const v of this.waves) { const f = Math.floor(this.t * 12) % 2; r.px(v.x - 1, GY - 8, 8, 8, '#3a2418'); r.px(v.x, GY - 7, 6, 7, '#e8c890'); r.px(v.x + 1, GY - 8 - f, 4, 2, '#ffffff'); r.px(v.x + 6, GY - 3, 3, 3, '#c8a878'); r.px(v.x + 9, GY - 2, 2, 2, '#c8a878'); }
+  }
+}
+
 // Checkpoint shrine: passing it saves the run (director state + position + coins).
 const CP_INTERVAL = 2000; // px = 200 m
 class Checkpoint extends Ob {
@@ -1004,7 +1065,7 @@ class Checkpoint extends Ob {
 const TRAP_NAMES = {
   checkpoint: 'Cek Poin', spike: 'Duri Biasa', lantern: 'Lentera Batu', branch: 'Dahan Rendah', jumpSpike: 'Duri Loncat', expandPit: 'Lubang Melebar', crate: 'Peti Pengejar',
   bamboo: 'Bambu Roboh', fakeCoin: 'Koin Palsu', sign: 'Papan Pembohong', chicken: 'Ayam Ngamuk', cloud: 'Awan Jatuh', fakeGround: 'Tanah Palsu',
-  shuriken: 'Shuriken Balik', samurai: 'Samurai Pengecut', platform: 'Pijakan Geser', sneaky: 'Ninja Semak', victory: 'Finish Palsu', delayed: 'Jebakan Telat', bridge: 'Jembatan Gantung', kitsune: 'Rubah Siluman', pit: 'Lubang'
+  shuriken: 'Shuriken Balik', samurai: 'Samurai Pengecut', platform: 'Pijakan Geser', sneaky: 'Ninja Semak', victory: 'Finish Palsu', delayed: 'Jebakan Telat', bridge: 'Jembatan Gantung', kitsune: 'Rubah Siluman', kodok: 'Kodok Lidah', taiko: 'Taiko Gempa', pit: 'Lubang'
 };
 const TRAP_DEFS = {
   spike: { basic: 1, lead: () => 0, len: () => 24, variants: [16, 24], build: (w, x, s, v) => [new Spikes(w, x, v)] },
@@ -1036,9 +1097,11 @@ const TRAP_DEFS = {
   delayed: { lead: () => 0, len: s => 16 + s * 1.25, build: (w, x) => [new Plate(w, x)] },
   checkpoint: { lead: () => 0, len: () => 24, build: (w, x) => [new Checkpoint(w, x)] },
   bridge: { lead: s => s * 0.35, len: s => Math.round(s * SINGLE_AIR + 18), build: (w, x, s) => [new Bridge(w, x, s)] },
+  kodok: { lead: () => 75, len: () => 14, build: (w, x) => [new Kodok(w, x)] },
+  taiko: { lead: () => 280, len: () => 26, build: (w, x) => [new Taiko(w, x)] },
   kitsune: { lead: () => 0, len: s => s * 0.9 + 34, variants: ['spike', 'branch'], build: (w, x, s, v) => [new Kitsune(w, x, s, v)] },
 };
-const INTRO_ORDER = ['jumpSpike', 'chicken', 'fakeCoin', 'expandPit', 'crate', 'sign', 'bamboo', 'fakeGround', 'shuriken', 'cloud', 'samurai', 'sneaky', 'platform', 'delayed', 'victory', 'bridge', 'kitsune'];
+const INTRO_ORDER = ['kodok', 'jumpSpike', 'taiko', 'chicken', 'bridge', 'fakeCoin', 'expandPit', 'kitsune', 'crate', 'sign', 'bamboo', 'fakeGround', 'shuriken', 'cloud', 'samurai', 'sneaky', 'platform', 'delayed', 'victory'];
 
 // ---------------- TrapDirector ----------------
 class TrapDirector {
@@ -1054,7 +1117,7 @@ class TrapDirector {
     const r = this.rng, seen = this.habits.seen || {};
     // introduce traps progressively; traps already met in earlier runs come back sooner
     if (this.introIdx < INTRO_ORDER.length) {
-      const nextT = INTRO_ORDER[this.introIdx], wait = this.introIdx === 0 ? 2 : (seen[nextT] ? 1 : 2);
+      const nextT = INTRO_ORDER[this.introIdx], wait = this.introIdx < 4 ? 1 : (seen[nextT] ? 1 : 2); // first trolls arrive early
       if (this.sinceIntro >= wait) { this.introIdx++; this.unlocked.push(nextT); this.sinceIntro = 0; return { type: nextT, intro: true }; }
     }
     this.sinceIntro++;
@@ -1280,6 +1343,8 @@ const DEATH_MSG = {
   victory: ['FINISH-nya kabur duluan.', 'Menang? Mimpi kali.'],
   delayed: ['Jebakannya sabar. Lu nggak.', 'Klik... terus mati. Telat sadar.'],
   bridge: ['Jembatannya aman. Lu aja yang lompat.', 'Ngapain lompat di jembatan, bro?', 'Kebiasaan lompat. Tali putus, lu juga.'],
+  kodok: ['Dijilat kodok. Jijik plus mati.', 'Lidah kodok lebih cepat dari refleks lu.', 'Lompat di depan kodok? Ya ditangkap lah.'],
+  taiko: ['Kalah ritme sama gendang.', 'Dung, dung... DUAR. Lu nggak punya ritme, bro.'],
   kitsune: ['Dikutuk rubah. Kontrol kebalik, harga diri juga.', 'KON KON! Rubahnya ketawa liat lu.'],
   lantern: ['Lentera batu diem aja lu seruduk.'],
   branch: ['Nunduk dikit kek. Sombong amat.'],
@@ -1386,6 +1451,9 @@ const Sim = {
     for (let o = from; o <= to; o += step) out.push([{ x: x0 + o, a: 'jp' }, { x: x0 + o + s * 0.07, a: 'jr' }]);
     for (let o = from; o <= to; o += step) for (const L of [0.35, 0.7, 1.2]) out.push([{ x: x0 + o, a: 'sd' }, { x: x0 + o + s * L, a: 'su' }]);
     for (let o = from; o <= to; o += step * 2) for (const t2 of [0.1, 0.18, 0.26, 0.34, 0.42, 0.5]) out.push([{ x: x0 + o, a: 'jp' }, { x: x0 + o + s * t2 - 1, a: 'jr' }, { x: x0 + o + s * t2, a: 'jp' }, { x: x0 + o + s * (t2 + 0.4), a: 'jr' }]);
+    // rhythm plans: 2-3 hops (or medium jumps) with independent gaps, for multi-wave traps
+    for (let o = from; o <= to; o += step * 2) for (const g1 of [0.3, 0.4, 0.5, 0.6, 0.7]) for (const g2 of [0, 0.4, 0.55, 0.7, 0.85, 1.0]) for (const hold of [0.07, 0.18]) {
+      const xs = [x0 + o, x0 + o + s * g1]; if (g2) xs.push(xs[1] + s * g2); const plan = []; for (const xx of xs) plan.push({ x: xx, a: 'jp' }, { x: xx + s * hold, a: 'jr' }); out.push(plan); }
     return out;
   }
 };
@@ -1443,6 +1511,16 @@ const SelfTest = {
       w.input.downTap = true; w.input.down = true; w.step(STEP); w.step(STEP); const jumpedOnDown = !w.player.onGround; w.input.down = false; for (let i = 0; i < 200; i++) w.step(STEP);
       w.input.jumpPressed = true; w.input.jumpHeld = true; w.step(STEP); w.step(STEP); const normalAfter = !w.player.onGround && w.curseT <= 0;
       add('Kutukan rubah membalik kontrol', slidOnJump && jumpedOnDown && normalAfter, 'saat kutukan: tombol lompat → ' + (slidOnJump ? 'nunduk' : '??') + ', tombol nunduk → ' + (jumpedOnDown ? 'lompat' : '??') + '; setelah habis: normal ' + (normalAfter ? 'ya' : 'tidak')); }
+    // 7f. frog and drum demand the intended move
+    { const rows = []; let ok = true;
+      for (const s of [140, 230, 320]) {
+        const tally = type => { const def = TRAP_DEFS[type], x0 = 500, setup = w => { for (const o of def.build(w, x0, s)) w.obstacles.push(o); }; const c = { diam: 0, nunduk: 0, satu: 0, multi: 0 };
+          for (const plan of Sim.candidates(x0, -def.lead(s) - 140, def.len(s) + 8, s, 4)) { const j = plan.filter(q => q.a === 'jp').length, k = !plan.length ? 'diam' : plan.some(q => q.a === 'sd') ? 'nunduk' : j === 1 ? 'satu' : 'multi'; const r = Sim.run(setup, plan, { speed: s, endX: x0 + def.len(s) + s * 0.8 }); if (r.alive && r.grounded) c[k]++; }
+          return c; };
+        const k = tally('kodok'), t = tally('taiko');
+        if (k.diam || !k.nunduk || t.diam || t.nunduk || !t.multi) ok = false;
+        rows.push(s + ': kodok diam ' + (k.diam ? 'selamat' : 'mati') + '/nunduk ' + k.nunduk + ' jalan; taiko diam ' + (t.diam ? 'selamat' : 'mati') + '/nunduk ' + t.nunduk + '/multi-lompat ' + t.multi + ' jalan'); }
+      add('Kodok wajib nunduk, Taiko wajib lompat berirama', ok, rows.join('; ')); }
     // 7e. checkpoint: resuming rebuilds the exact same course after the shrine
     { const w = new World(21, { headless: true }); w.invincible = true; let guard = 0; while (!w.checkpoint && guard++ < 40000) w.step(STEP);
       const cp = w.checkpoint; let same = false, detail = 'cek poin tidak tercapai';
@@ -1570,6 +1648,9 @@ class GameEngine {
       case 'click': A.play('click'); break;
       case 'checkpoint': [784, 988, 1175].forEach((f, i) => A.tone('triangle', f, f, 0.18, 0.2, i * 0.09)); Store.set('ns_cp', d.cp); this.ui.toast('CEK POIN ' + Math.floor(d.x / 10) + ' m TERSIMPAN', 1.6);
         for (let i = 0; i < 18; i++) P.spawn({ x: d.x + 9, y: GY - 28, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.8, col: pick(Math.random, ['#f2b632', '#ffffff', '#d8342c']), size: 1, g: 160 }); break;
+      case 'drum': A.play('drum'); this.shake = Math.max(this.shake, 2); break;
+      case 'boing': A.play('bounce'); break;
+      case 'slurp': A.play('slurp'); break;
       case 'foxfire': for (let i = 0; i < 14; i++) P.spawn({ x: d.x + (Math.random() - .5) * 12, y: d.y, vx: (Math.random() - .5) * 60, vy: -30 - Math.random() * 50, life: 0.7, col: pick(Math.random, ['#7fd8ff', '#c9a0ff', '#e0f6ff']), size: 2, fade: true }); break;
       case 'whoosh': A.play('whoosh'); break;
       case 'bounce': A.play('bounce'); break;
