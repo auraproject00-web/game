@@ -275,6 +275,11 @@ class AudioEngine {
       case 'poof': this.noise(0.25, 0.35, 1400, 300, 'bandpass'); break;
       case 'thud': this.tone('sine', 110, 40, 0.25, 0.5); this.noise(0.15, 0.4, 800, 100); break;
       case 'ui': this.tone('square', 660, 880, 0.06, 0.14); break;
+      case 'fuse': this.noise(0.4, 0.12, 6000, 3000, 'highpass'); break;
+      case 'pop': this.noise(0.07, 0.4, 3000, 400); this.tone('square', 600, 150, 0.05, 0.1); break;
+      case 'rumble': this.noise(0.6, 0.25, 300, 80); break;
+      case 'wave': this.noise(0.8, 0.3, 600, 2500, 'bandpass'); break;
+      case 'splash': this.noise(0.4, 0.4, 3000, 400); break;
       case 'firework': this.noise(0.5, 0.08, 1200, 200); this.tone('sine', 70, 40, 0.3, 0.08); break;
       case 'zone': [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.16, i * 0.11)); break;
       case 'kitsune': this.tone('square', 1400, 1100, 0.07, 0.16); this.tone('square', 1400, 1100, 0.07, 0.16, 0.14); this.tone('sine', 300, 1200, 0.5, 0.2, 0.25, 30); break;
@@ -721,7 +726,7 @@ class Player {
 
 // ---------------- Obstacles (trap behaviours) ----------------
 class Ob {
-  constructor(w, x) { this.w = w; this.x = x; this.t = 0; this.st = 'idle'; this.stT = 0; this.cause = 'spike'; this.gone = false; this.boxes = []; this.anim = 'launch'; }
+  constructor(w, x) { this.w = w; this.x = x; this.t = 0; this.st = 'idle'; this.stT = 0; this.cause = 'spike'; this.gone = false; this.boxes = []; this.anim = 'launch'; this.zone = biomeAt(x).cur; }
   get p() { return this.w.player; }
   get d() { return this.x - this.w.player.x; }
   set(s) { this.st = s; this.stT = 0; }
@@ -733,33 +738,56 @@ class Ob {
   info() { return this.cause + ':' + this.st; }
 }
 
-function drawSpikes(r, x, y, w, col = '#c9ced8') {
+const SPIKE_THEME = {
+  desa: ['#c9ced8', '#ffffff', '#7d8494', '#4a4f5c'], matsuri: ['#6d7380', '#b7bdc8', '#3a3a44', '#2a2a34'],
+  salju: ['#bfe4f8', '#ffffff', '#7aa8c8', '#9ac0dc'], pantai: ['#4a3a5a', '#8a7aaa', '#2a1a3a', '#e8d4a0']
+};
+function drawSpikes(r, x, y, w, zone = 'desa') {
+  const [col, hi, sh, base] = SPIKE_THEME[zone] || SPIKE_THEME.desa;
+  if (zone === 'pantai') { for (let i = 0; i + 8 <= w + 2; i += 8) { r.px(x + i + 1, y + 3, 6, 5, col); r.px(x + i + 2, y + 3, 2, 1, hi); r.px(x + i, y + 1, 1, 3, sh); r.px(x + i + 3, y, 1, 3, col); r.px(x + i + 7, y + 1, 1, 3, sh); r.px(x + i + 5, y, 1, 3, col); } r.px(x, y + 7, w, 1, base); return; }
   for (let i = 0; i + 4 <= w; i += 4) {
-    r.px(x + i + 1, y, 2, 3, col); r.px(x + i, y + 3, 4, 3, col); r.px(x + i + 1, y, 1, 6, '#ffffff'); r.px(x + i + 3, y + 3, 1, 3, '#7d8494');
+    if (zone === 'salju') { r.px(x + i + 1, y, 2, 6, col); r.px(x + i, y + 4, 4, 2, col); r.px(x + i + 1, y, 1, 5, hi); continue; }
+    r.px(x + i + 1, y, 2, 3, col); r.px(x + i, y + 3, 4, 3, col); r.px(x + i + 1, y, 1, 6, hi); r.px(x + i + 3, y + 3, 1, 3, sh);
   }
-  r.px(x, y + 6, w, 2, '#4a4f5c');
+  r.px(x, y + 6, w, 2, base);
 }
 
 class Spikes extends Ob {
   constructor(w, x, width = 16, cause = 'spike') { super(w, x); this.wd = width; this.cause = cause; this.anim = 'pierce'; this.hidden = false; }
   update(dt) { super.update(dt); this.boxes = [{ x: this.x + 2, y: GY - 6, w: this.wd - 4, h: 6 }]; }
-  draw(r) { if (!this.hidden) drawSpikes(r, this.x, GY - 8, this.wd); }
+  draw(r) { if (!this.hidden) drawSpikes(r, this.x, GY - 8, this.wd, this.zone); }
   right() { return this.x + this.wd; }
 }
 
 class Lantern extends Ob {
   constructor(w, x) { super(w, x); this.cause = 'lantern'; }
   update(dt) { super.update(dt); this.boxes = [{ x: this.x + 1, y: GY - 18, w: 9, h: 18 }]; }
-  draw(r) { r.spr('lantern', this.x - 1, GY - 19); if (r.night > .3) r.glow(this.x + 5, GY - 13, 14, 'rgba(255,200,90,'); }
+  draw(r) {
+    const x = this.x;
+    if (this.zone === 'salju') { // snowman
+      r.px(x, GY - 9, 10, 9, '#ffffff'); r.px(x - 1, GY - 7, 12, 5, '#ffffff'); r.px(x + 6, GY - 9, 4, 9, '#dce8f4'); r.px(x + 2, GY - 17, 7, 8, '#ffffff'); r.px(x + 6, GY - 16, 3, 7, '#dce8f4');
+      r.px(x + 3, GY - 14, 1, 1, '#1a1423'); r.px(x + 6, GY - 14, 1, 1, '#1a1423'); r.px(x + 4, GY - 12, 3, 1, '#e07a2a'); r.px(x + 1, GY - 10, 9, 2, '#d8342c'); r.px(x + 2, GY - 19, 7, 2, '#1a1423'); r.px(x + 4, GY - 6, 1, 1, '#1a1423'); r.px(x + 4, GY - 3, 1, 1, '#1a1423'); return;
+    }
+    if (this.zone === 'pantai') { // coral rock
+      r.px(x - 1, GY - 7, 12, 7, '#7a8088'); r.px(x, GY - 8, 10, 2, '#9aa0a8');
+      for (const [cx, h, col] of [[1, 11, '#f07a6a'], [5, 18, '#ff9a7a'], [8, 13, '#f07a6a']]) { r.px(x + cx, GY - 7 - h, 2, h, col); r.px(x + cx - 2, GY - 7 - h + 3, 2, 1, col); r.px(x + cx + 2, GY - 7 - h + 6, 2, 1, col); r.px(x + cx, GY - 7 - h, 1, 1, '#ffd0c0'); }
+      return;
+    }
+    r.spr('lantern', x - 1, GY - 19); if (r.night > .3) r.glow(x + 5, GY - 13, 14, 'rgba(255,200,90,');
+  }
 }
 
 class Branch extends Ob {
   constructor(w, x) { super(w, x); this.cause = 'branch'; }
   update(dt) { super.update(dt); this.boxes = [{ x: this.x, y: 150, w: 34, h: 15 }]; }
   draw(r) {
-    const x = this.x; r.px(x + 15, 0, 3, 150, '#4f7a2a'); r.px(x + 16, 0, 1, 150, '#6fa040');
+    const x = this.x, rope = { desa: ['#4f7a2a', '#6fa040'], matsuri: ['#2a2030', '#4a4060'], salju: ['#8a6a4a', '#ffffff'], pantai: ['#a8905a', '#c8b080'] }[this.zone] || ['#4f7a2a', '#6fa040'];
+    r.px(x + 15, 0, 3, 150, rope[0]); r.px(x + 16, 0, 1, 150, rope[1]);
     r.px(x, 151, 34, 13, '#6b4a2a'); r.px(x, 151, 34, 2, '#8a6a3a'); r.px(x, 162, 34, 2, '#4a301c');
     for (let i = 3; i < 34; i += 7) r.px(x + i, 155, 2, 2, '#4a301c');
+    if (this.zone === 'salju') { r.px(x - 1, 149, 36, 3, '#ffffff'); for (let i = 2; i < 34; i += 5) r.px(x + i, 164, 1, 2 + (i % 3), '#bfe4f8'); return; }
+    if (this.zone === 'pantai') { for (let i = 0; i < 34; i += 4) r.px(x + i, 146, 1, 5, '#c8b080'); for (let i = 0; i < 34; i += 8) r.px(x + i + 2, 147, 4, 3, '#e8603a'); return; }
+    if (this.zone === 'matsuri') { for (let i = 2; i < 34; i += 10) { r.px(x + i, 145, 4, 5, '#e04030'); r.px(x + i, 147, 4, 1, '#2a2030'); r.px(x + i + 1, 150, 2, 1, '#2a2030'); } return; }
     for (let i = 0; i < 6; i++) { r.px(x - 3 + i * 7, 146 + (i % 2) * 2, 6, 5, '#3f7a3a'); r.px(x - 2 + i * 7, 146 + (i % 2) * 2, 3, 2, '#6fae4f'); }
   }
 }
@@ -787,7 +815,7 @@ class JumpSpike extends Ob {
     this.boxes = [{ x: this.x + 2, y: GY - 6 + this.hy, w: 12, h: 6 }];
   }
   draw(r) {
-    const y = GY - 8 + this.hy; drawSpikes(r, this.x, y, 16);
+    const y = GY - 8 + this.hy; drawSpikes(r, this.x, y, 16, this.zone);
     if (this.st !== 'idle') { r.px(this.x + 3, y + 7, 2, 2, '#1a1423'); r.px(this.x + 11, y + 7, 2, 2, '#1a1423'); if (this.st === 'hop') { r.px(this.x + 4, y + 8, 1, 3, '#1a1423'); r.px(this.x + 11, y + 8, 1, 3, '#1a1423'); r.label(this.x + 8, y - 10, 'HUP!', '#fff', 4); } }
     else if (Math.floor(this.t * 2) % 5 === 0) { r.px(this.x + 5, y + 6, 1, 1, '#ff5a3a'); r.px(this.x + 10, y + 6, 1, 1, '#ff5a3a'); }
   }
@@ -1218,6 +1246,70 @@ class Taiko extends Ob {
   }
 }
 
+// 20. Petasan renteng (Matsuri): a firecracker string lights from the far end; pops run toward you, with a dud pause halfway.
+class Petasan extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'petasan'; this.anim = 'burnt'; this.n = 8; this.pops = null; this.popped = []; }
+  update(dt) {
+    super.update(dt); const s = this.w.speed;
+    if (this.st === 'idle' && this.d < s * 0.9 + 40) { this.set('lit'); this.trigger('fuse'); const o = []; let t = 0.25; for (let i = this.n - 1; i >= 0; i--) { o[i] = t; t += 0.09; if (i === 4) t += 0.35; } this.pops = o; }
+    this.boxes = [];
+    if (this.pops) for (let i = 0; i < this.n; i++) { const tp = this.pops[i]; if (this.stT >= tp && !this.popped[i]) { this.popped[i] = true; this.w.emit('pop', { x: this.x + i * 7 + 2, y: GY - 6 }); }
+      if (this.stT >= tp && this.stT < tp + 0.14) this.boxes.push({ x: this.x + i * 7 - 3, y: GY - 14, w: 12, h: 14 }); }
+  }
+  right() { return this.x + this.n * 7 + 10; }
+  draw(r) {
+    const x = this.x; r.px(x - 2, GY - 2, this.n * 7 + 4, 1, '#3a2a20');
+    for (let i = 0; i < this.n; i++) { const sx = x + i * 7, tp = this.pops ? this.pops[i] : 9;
+      if (!this.pops || this.stT < tp) { r.px(sx, GY - 5, 5, 3, '#d8342c'); r.px(sx, GY - 5, 1, 3, '#f2b632'); r.px(sx + 4, GY - 5, 1, 3, '#f2b632'); r.px(sx + 1, GY - 5, 3, 1, '#ff7a6a'); }
+      else if (this.stT < tp + 0.14) { const f = Math.floor(this.stT * 40) % 2; r.px(sx - 3, GY - 13 + f, 11, 12, f ? '#ffe08a' : '#ff8a2a'); r.px(sx - 1, GY - 11, 7, 8, '#ffffff'); if (i % 3 === 0) r.label(sx + 2, GY - 22, 'DOR!', '#ffe08a', 4); }
+      else { r.px(sx + 1, GY - 2, 1, 1, '#1a1423'); r.px(sx + 3, GY - 3, 1, 1, '#5d5868'); } }
+    if (this.st === 'lit' && this.pops && this.stT < this.pops[this.n - 1]) { const f = Math.floor(this.stT * 30) % 2; r.px(x + this.n * 7, GY - 4 - f, 2, 2, '#ffe08a'); }
+  }
+}
+
+// 21. Bola salju (Salju): a snowball rolls at you and grows; it bounces off a bump right when you'd jump.
+class BolaSalju extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'bolaSalju'; this.anim = 'flat'; this.r = 4; this.hy = 0; this.hvy = 0; this.bumped = false; }
+  update(dt) {
+    super.update(dt); const s = this.w.speed;
+    if (this.st === 'idle' && this.d < 300) { this.set('roll'); this.trigger('rumble'); }
+    if (this.st === 'roll') {
+      this.x -= 125 * dt; this.r = Math.min(12, this.r + dt * 9);
+      if (!this.bumped && this.d < s * 0.35 + 40) { this.bumped = true; this.hvy = -230; this.w.emit('thudSmall', { x: this.x }); }
+      if (this.hvy || this.hy < 0) { this.hvy += PHYS.g * dt; this.hy += this.hvy * dt; if (this.hy >= 0) { this.hy = 0; this.hvy = 0; } }
+      if (Math.random() < 0.3) this.w.emit('snowdust', { x: this.x + this.r, y: GY - 1 }); if (this.d < -160) this.set('done');
+    }
+    const r = this.r; this.boxes = [{ x: this.x - r + 2, y: GY - 2 * r + 2 + this.hy, w: 2 * r - 4, h: 2 * r - 2 }];
+  }
+  right() { return this.x + 20; }
+  draw(r) {
+    const R = Math.round(this.r), cx = this.x, cy = GY - R + this.hy;
+    for (let y = -R; y <= R; y++) { const w = Math.round(Math.sqrt(R * R - y * y)); r.px(cx - w, cy + y, w * 2, 1, y > R * 0.4 ? '#d0dcee' : '#ffffff'); }
+    const a = -this.t * 10; for (let i = 0; i < 3; i++) { const an = a + i * 2.1; r.px(cx + Math.cos(an) * R * 0.55, cy + Math.sin(an) * R * 0.55, 2, 1, '#b8c8de'); }
+    if (this.bumped && this.hy < -2) r.label(cx, cy - R - 8, 'BOING', '#fff', 4);
+  }
+}
+
+// 22. Ombak balik (Pantai): a wave rolls in (jump it), crashes behind you, and the backwash chases you from behind (jump again).
+class Ombak extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'ombak'; this.wx = x; this.bx = 0; }
+  update(dt) {
+    super.update(dt); const s = this.w.speed, p = this.p;
+    if (this.st === 'idle' && this.d < 320) { this.set('wave'); this.trigger('wave'); }
+    if (this.st === 'wave') { this.wx -= 115 * dt; if (Math.random() < 0.4) this.w.emit('spray', { x: this.wx + 4, y: GY - 20 }); if (this.wx < p.x - 50) { this.set('back'); this.bx = this.wx; this.w.emit('splash', { x: this.wx + 10, y: GY - 10 }); } }
+    if (this.st === 'back') { this.bx += (s + 120) * dt; if (this.bx > p.x + 150) this.set('done'); }
+    this.boxes = this.st === 'wave' || this.st === 'idle' ? [{ x: this.wx + 1, y: GY - 19, w: 20, h: 19 }] : this.st === 'back' ? [{ x: this.bx, y: GY - 6, w: 16, h: 6 }] : [];
+  }
+  right() { return Math.max(this.x, this.wx, this.bx) + 30; }
+  draw(r) {
+    if (this.st === 'wave' || this.st === 'idle') { const x = this.wx;
+      for (let i = 0; i < 22; i++) { const h = Math.round(20 * Math.pow(Math.sin(Math.PI * (i + 1) / 23), 0.8)); r.px(x + i, GY - h, 1, h, i < 8 ? '#4a8cc4' : '#2f6aa0'); r.px(x + i, GY - h, 1, 2, '#7ab8e0'); }
+      r.px(x + 2, GY - 21, 9, 2, '#ffffff'); r.px(x, GY - 19, 3, 3, '#ffffff'); r.px(x - 1, GY - 16, 2, 2, '#e8f6ff'); r.px(x + 5, GY - 10, 2, 1, '#bfe4f8');
+      if (this.st === 'wave') r.label(x + 10, GY - 30, 'BYUR!', '#bfe4f8', 4); }
+    if (this.st === 'back') { const x = this.bx; r.px(x, GY - 6, 16, 6, '#7ab8e0'); r.px(x, GY - 6, 16, 2, '#e8f6ff'); r.px(x + 12, GY - 8, 4, 2, '#ffffff'); for (let i = 2; i < 14; i += 4) r.px(x + i, GY - 3, 1, 1, '#ffffff'); r.label(x + 8, GY - 16, 'BALIK!', '#bfe4f8', 3.6); }
+  }
+}
+
 // Checkpoint shrine: passing it saves the run (director state + position + coins).
 const CP_INTERVAL = 2000; // px = 200 m
 class Checkpoint extends Ob {
@@ -1241,7 +1333,7 @@ class Checkpoint extends Ob {
 const TRAP_NAMES = {
   checkpoint: 'Cek Poin', spike: 'Duri Biasa', lantern: 'Lentera Batu', branch: 'Dahan Rendah', jumpSpike: 'Duri Loncat', expandPit: 'Lubang Melebar', crate: 'Peti Pengejar',
   bamboo: 'Bambu Roboh', fakeCoin: 'Koin Palsu', sign: 'Papan Pembohong', chicken: 'Ayam Ngamuk', cloud: 'Awan Jatuh', fakeGround: 'Tanah Palsu',
-  shuriken: 'Shuriken Balik', samurai: 'Samurai Pengecut', platform: 'Pijakan Geser', sneaky: 'Ninja Semak', victory: 'Finish Palsu', delayed: 'Jebakan Telat', bridge: 'Jembatan Gantung', kitsune: 'Rubah Siluman', kodok: 'Kodok Lidah', taiko: 'Taiko Gempa', pit: 'Lubang'
+  shuriken: 'Shuriken Balik', samurai: 'Samurai Pengecut', platform: 'Pijakan Geser', sneaky: 'Ninja Semak', victory: 'Finish Palsu', delayed: 'Jebakan Telat', bridge: 'Jembatan Gantung', kitsune: 'Rubah Siluman', kodok: 'Kodok Lidah', taiko: 'Taiko Gempa', petasan: 'Petasan Renteng', bolaSalju: 'Bola Salju', ombak: 'Ombak Balik', pit: 'Lubang'
 };
 const TRAP_DEFS = {
   spike: { basic: 1, lead: () => 0, len: () => 24, variants: [16, 24], build: (w, x, s, v) => [new Spikes(w, x, v)] },
@@ -1273,35 +1365,50 @@ const TRAP_DEFS = {
   delayed: { lead: () => 0, len: s => 16 + s * 1.25, build: (w, x) => [new Plate(w, x)] },
   checkpoint: { lead: () => 0, len: () => 24, build: (w, x) => [new Checkpoint(w, x)] },
   bridge: { lead: s => s * 0.35, len: s => Math.round(s * SINGLE_AIR + 18), build: (w, x, s) => [new Bridge(w, x, s)] },
+  petasan: { lead: () => 10, len: () => 60, build: (w, x) => [new Petasan(w, x)] },
+  bolaSalju: { lead: () => 150, len: () => 26, build: (w, x) => [new BolaSalju(w, x)] },
+  ombak: { lead: () => 150, len: s => s * 0.5 + 30, build: (w, x) => [new Ombak(w, x)] },
   kodok: { lead: () => 75, len: () => 14, build: (w, x) => [new Kodok(w, x)] },
   taiko: { lead: () => 280, len: () => 26, build: (w, x) => [new Taiko(w, x)] },
   kitsune: { lead: () => 0, len: s => s * 0.9 + 34, variants: ['spike', 'branch'], build: (w, x, s, v) => [new Kitsune(w, x, s, v)] },
 };
-const INTRO_ORDER = ['kodok', 'jumpSpike', 'taiko', 'chicken', 'bridge', 'fakeCoin', 'expandPit', 'kitsune', 'crate', 'sign', 'bamboo', 'fakeGround', 'shuriken', 'cloud', 'samurai', 'sneaky', 'platform', 'delayed', 'victory'];
+const BASICS = ['spike', 'lantern', 'branch'];
+const ZONE_POOLS = {
+  desa: ['kodok', 'jumpSpike', 'chicken', 'bridge', 'fakeCoin', 'expandPit', 'sign', 'bamboo', 'crate', 'fakeGround', 'sneaky'],
+  matsuri: ['petasan', 'taiko', 'kitsune', 'fakeCoin', 'victory', 'samurai', 'shuriken', 'sneaky', 'delayed', 'sign', 'jumpSpike'],
+  salju: ['bolaSalju', 'cloud', 'platform', 'fakeGround', 'expandPit', 'samurai', 'shuriken', 'delayed', 'crate', 'jumpSpike'],
+  pantai: ['ombak', 'bridge', 'kodok', 'platform', 'shuriken', 'fakeCoin', 'chicken', 'expandPit', 'cloud', 'victory'],
+};
+const ZONE_SIGNATURE = { matsuri: 'petasan', salju: 'bolaSalju', pantai: 'ombak' };
+const INTRO_ORDER = ['kodok', 'jumpSpike', 'chicken', 'bridge', 'fakeCoin', 'expandPit', 'crate', 'sign', 'bamboo', 'fakeGround', 'sneaky', 'petasan', 'taiko', 'kitsune', 'victory', 'samurai', 'shuriken', 'delayed', 'bolaSalju', 'cloud', 'platform', 'ombak'];
 
 // ---------------- TrapDirector ----------------
 class TrapDirector {
   constructor(world, seed, habits) {
     this.w = world; this.rng = mulberry32((seed ^ 0x9E3779B9) >>> 0); this.habits = JSON.parse(JSON.stringify(habits || { seen: {} })); // snapshot keeps a run deterministic
-    this.nextX = 420; this.history = []; this.chunks = []; this.unlocked = ['spike', 'lantern', 'branch']; this.introIdx = 0; this.sinceIntro = 0; this.runCounts = {}; this.prev = null; this.nextCp = CP_INTERVAL;
+    this.nextX = 420; this.history = []; this.chunks = []; this.unlocked = BASICS.slice(); this.introCount = 0; this.sinceIntro = 0; this.runCounts = {}; this.prev = null; this.nextCp = CP_INTERVAL;
   }
   difficulty(x) { return clamp(x / 26000, 0, 1); }
   settle(s) { return s * 0.62; }
   minGap(prevType, nextType, s) { return (prevType ? this.settle(s) : 0) + TRAP_DEFS[nextType].lead(s) + s * 0.3 + 12; }
   update() { let guard = 0; while (this.nextX < this.w.player.x + 600 && guard++ < 8) this.spawnChunk(); }
-  choose(s) {
-    const r = this.rng, seen = this.habits.seen || {};
+  /** Next trap to introduce in a zone: the zone's signature trap first, then the global order limited to the zone's pool. */
+  nextIntro(zone) { const sig = ZONE_SIGNATURE[zone]; if (sig && !this.unlocked.includes(sig)) return sig; return INTRO_ORDER.find(t => !this.unlocked.includes(t) && ZONE_POOLS[zone].includes(t)) || null; }
+  allowed(zone) { const pool = ZONE_POOLS[zone]; return this.unlocked.filter(t => BASICS.includes(t) || pool.includes(t)); }
+  choose(s, x) {
+    const r = this.rng, seen = this.habits.seen || {}, zone = biomeAt(x).cur, pool = ZONE_POOLS[zone];
     // introduce traps progressively; traps already met in earlier runs come back sooner
-    if (this.introIdx < INTRO_ORDER.length) {
-      const nextT = INTRO_ORDER[this.introIdx], wait = this.introIdx < 4 ? 1 : (seen[nextT] ? 1 : 2); // first trolls arrive early
-      if (this.sinceIntro >= wait) { this.introIdx++; this.unlocked.push(nextT); this.sinceIntro = 0; return { type: nextT, intro: true }; }
-    }
+    const nextT = this.nextIntro(zone);
+    if (nextT) { const wait = this.introCount < 4 || nextT === ZONE_SIGNATURE[zone] ? 1 : (seen[nextT] ? 1 : 2);
+      if (this.sinceIntro >= wait) { this.introCount++; this.unlocked.push(nextT); this.sinceIntro = 0; return { type: nextT, intro: true }; } }
     this.sinceIntro++;
     const h = this.habits, greed = h.coinSeen > 4 ? h.coinTaken / h.coinSeen : 0.3, early = h.jumps > 8 ? h.earlyJumps / h.jumps : 0.2;
     const recent = this.history.slice(-3); let tot = 0; const cand = [];
-    for (const t of this.unlocked) {
+    const avail = this.allowed(zone);
+    for (const t of avail) {
       if (recent.includes(t)) continue;
-      let wgt = TRAP_DEFS[t].basic ? (this.unlocked.length > 6 ? 0.45 : 1) : 1.2;
+      let wgt = TRAP_DEFS[t].basic ? (avail.length > 6 ? 0.45 : 1) : 1.2;
+      if (t === ZONE_SIGNATURE[zone] || (pool.includes(t) && !ZONE_POOLS.desa.includes(t))) wgt *= 1.6; // zone-flavoured traps show up more there
       wgt /= 1 + 0.35 * (this.runCounts[t] || 0);
       if (t === 'fakeCoin') wgt *= 1 + greed * 2.2;           // greedy players get baited more
       if (t === 'jumpSpike' || t === 'sneaky' || t === 'bridge') wgt *= 1 + early * 2; // early jumpers get punished more
@@ -1317,23 +1424,28 @@ class TrapDirector {
     return pick(r, def.variants);
   }
   snapshot() {
-    return { rng: this.rng.get(), nextX: this.nextX, nextCp: this.nextCp, history: this.history.slice(-6), unlocked: this.unlocked.slice(), introIdx: this.introIdx,
+    return { rng: this.rng.get(), nextX: this.nextX, nextCp: this.nextCp, history: this.history.slice(-6), unlocked: this.unlocked.slice(), introCount: this.introCount,
       sinceIntro: this.sinceIntro, runCounts: Object.assign({}, this.runCounts), prev: this.prev };
   }
   restore(sn) {
-    this.rng.set(sn.rng); this.nextX = sn.nextX; this.nextCp = sn.nextCp; this.history = sn.history.slice(); this.unlocked = sn.unlocked.slice(); this.introIdx = sn.introIdx;
+    this.rng.set(sn.rng); this.nextX = sn.nextX; this.nextCp = sn.nextCp; this.history = sn.history.slice(); this.unlocked = sn.unlocked.slice(); this.introCount = sn.introCount || 0;
     this.sinceIntro = sn.sinceIntro; this.runCounts = Object.assign({}, sn.runCounts); this.prev = sn.prev; this.chunks = [];
   }
-  maxLead(s) { let m = 0; for (const t of this.unlocked.concat(INTRO_ORDER[this.introIdx] ? [INTRO_ORDER[this.introIdx]] : [])) m = Math.max(m, TRAP_DEFS[t].lead(s)); return m; }
+  /** Largest lead among traps that could come next: allowed or about-to-be-introduced ones in this zone and the following one. */
+  maxLead(s, x) {
+    const z = Math.floor(Math.max(0, x) / ZONE_LEN), set = new Set();
+    for (const zi of [z, z + 1]) { const zone = BIOMES[zi % BIOMES.length].key; for (const t of this.allowed(zone)) set.add(t); const n = this.nextIntro(zone); if (n) set.add(n); }
+    let m = 0; for (const t of set) m = Math.max(m, TRAP_DEFS[t].lead(s)); return m;
+  }
   spawnCheckpoint(x) {
     const s = Physics.speedAt(x), cp = new Checkpoint(this.w, x); cp.trapType = 'checkpoint'; this.w.obstacles.push(cp);
-    const end = x + 24, minGap = this.settle(s) + this.maxLead(s) + s * 0.3 + 12, gap = minGap + s * 0.8; // extra breathing room after a respawn
+    const end = x + 24, minGap = this.settle(s) + this.maxLead(s, end) + s * 0.3 + 12, gap = minGap + s * 0.8; // extra breathing room after a respawn
     this.chunks.push({ type: 'checkpoint', x, end, s, gap, minGap }); if (this.chunks.length > 40) this.chunks.shift();
     this.nextCp = x + CP_INTERVAL; this.nextX = end + gap; this.prev = 'checkpoint'; cp.snap = this.snapshot();
   }
   spawnChunk() {
     if (this.nextX >= this.nextCp) return this.spawnCheckpoint(this.nextX);
-    const x = this.nextX, s = Physics.speedAt(x), diff = this.difficulty(x), c = this.choose(s), type = c.type, v = this.variantFor(type), def = TRAP_DEFS[type];
+    const x = this.nextX, s = Physics.speedAt(x), diff = this.difficulty(x), c = this.choose(s, x), type = c.type, v = this.variantFor(type), def = TRAP_DEFS[type];
     const obs = def.build(this.w, x, s, v); for (const o of obs) { o.trapType = type; this.w.obstacles.push(o); }
     const end = x + def.len(s);
     const chunk = { type, x, end, s, variant: v, intro: !!c.intro };
@@ -1341,7 +1453,7 @@ class TrapDirector {
     this.history.push(type); this.runCounts[type] = (this.runCounts[type] || 0) + 1;
     // pick the next start: min safe gap + random slack that shrinks with difficulty
     const nextPreview = null; // next type unknown yet: reserve the largest lead among unlocked traps for safety
-    let maxLead = 0; for (const t of this.unlocked.concat(INTRO_ORDER[this.introIdx] ? [INTRO_ORDER[this.introIdx]] : [])) maxLead = Math.max(maxLead, TRAP_DEFS[t].lead(s));
+    const maxLead = this.maxLead(s, end);
     const minGap = this.settle(s) + maxLead + s * 0.3 + 12;
     const slack = this.rng() * s * 0.8 * (1 - diff * 0.75) + 40 * (1 - diff) + (c.intro ? s * 0.4 : 0);
     let gap = minGap + slack;
@@ -1522,6 +1634,9 @@ const DEATH_MSG = {
   victory: ['FINISH-nya kabur duluan.', 'Menang? Mimpi kali.'],
   delayed: ['Jebakannya sabar. Lu nggak.', 'Klik... terus mati. Telat sadar.'],
   bridge: ['Jembatannya aman. Lu aja yang lompat.', 'Ngapain lompat di jembatan, bro?', 'Kebiasaan lompat. Tali putus, lu juga.'],
+  petasan: ['Petasannya meledak. Lu juga.', 'DOR! Selamat tahun baru... eh, mati.', 'Main petasan nggak pake otak.'],
+  bolaSalju: ['Digilas bola salju. Dingin banget nasib lu.', 'Bola saljunya ngegas, lu ngerem.'],
+  ombak: ['Ombaknya balik lagi. Kayak mantan.', 'Kena ombak susulan. Laut emang licik.'],
   kodok: ['Dijilat kodok. Jijik plus mati.', 'Lidah kodok lebih cepat dari refleks lu.', 'Lompat di depan kodok? Ya ditangkap lah.'],
   taiko: ['Kalah ritme sama gendang.', 'Dung, dung... DUAR. Lu nggak punya ritme, bro.'],
   kitsune: ['Dikutuk rubah. Kontrol kebalik, harga diri juga.', 'KON KON! Rubahnya ketawa liat lu.'],
@@ -1706,6 +1821,16 @@ const SelfTest = {
       const songs = keys.every(k => MUSIC[k] && MUSIC[k].lead.every(n => n < 0 || isFinite(midiHz(degreeMidi(MUSIC[k], n))))); 
       const ok = a.cur === 'desa' && a.blend === 0 && b.cur === 'desa' && b.nxt === 'matsuri' && b.blend > 0 && b.blend < 1 && c2.cur === 'matsuri' && d.cur === 'desa' && assets && songs;
       add('Zona & musik', ok, 'urutan ' + keys.join(' → ') + ' tiap ' + (ZONE_LEN / 10) + ' m, transisi ' + (ZONE_BLEND / 10) + ' m; aset ' + (assets ? 'lengkap' : 'KURANG') + '; lagu ' + (songs ? 'valid' : 'RUSAK')); }
+    // 7h. each zone gets its own traps, and the signature trap is introduced in its zone
+    { let bad = 0, total = 0; const sigFirst = {}; const perZone = {};
+      for (let seed = 1; seed <= 12; seed++) { const w = new World(seed, { headless: true, habits: { seen: {} } }); for (let k = 0; k < 160; k++) { w.player.x += 160; w.director.update(); }
+        for (const c of w.director.chunks.concat([])) { if (c.type === 'checkpoint') continue; const zone = biomeAt(c.x).cur; total++; perZone[zone] = perZone[zone] || new Set(); perZone[zone].add(c.type);
+          if (!BASICS.includes(c.type) && !ZONE_POOLS[zone].includes(c.type)) bad++; } }
+      // signature traps: first appearance must fall inside their own zone
+      const W2 = new World(5, { headless: true, habits: { seen: {} } }); const seenAt = {};
+      for (let k = 0; k < 400; k++) { W2.player.x += 100; W2.director.update(); for (const c of W2.director.chunks) if (!(c.type in seenAt)) seenAt[c.type] = c.x; }
+      const sigOk = Object.entries(ZONE_SIGNATURE).every(([zone, t]) => seenAt[t] !== undefined && biomeAt(seenAt[t]).cur === zone);
+      add('Jebakan beda tiap zona', bad === 0 && sigOk, bad + ' jebakan salah zona dari ' + total + ' chunk; jebakan khas muncul pertama di zonanya: ' + Object.entries(ZONE_SIGNATURE).map(([z, t]) => TRAP_NAMES[t] + '@' + (seenAt[t] !== undefined ? Math.round(seenAt[t] / 10) + 'm' : '—')).join(', ')); }
     // 7e. checkpoint: resuming rebuilds the exact same course after the shrine
     { const w = new World(21, { headless: true }); w.invincible = true; let guard = 0; while (!w.checkpoint && guard++ < 40000) w.step(STEP);
       const cp = w.checkpoint; let same = false, detail = 'cek poin tidak tercapai';
@@ -1722,7 +1847,7 @@ const SelfTest = {
       add('Director: jarak aman & seed deterministik', bad === 0 && sig(77) === sig(77) && sig(77) !== sig(78), bad + ' pelanggaran jarak dari ' + total + ' chunk (40 seed); seed sama = urutan sama'); }
     // 9. sequential survivability of generated runs (combinations) with a replay planner
     { const results = [], typesSeen = new Set();
-      const veteran = d => { d.unlocked = ['spike', 'lantern', 'branch'].concat(INTRO_ORDER); d.introIdx = INTRO_ORDER.length; };
+      const veteran = d => { d.unlocked = BASICS.concat(INTRO_ORDER); d.introCount = INTRO_ORDER.length; };
       for (const [seed, startX, vet] of [[11, 600, false], [12, 8000, false], [13, 14000, true], [14, 20000, true], [15, 26000, true], [16, 32000, true], [17, 32000, true]]) {
         const prep = w => { w.director.nextX = startX + 420; if (vet) veteran(w.director); };
         const base = new World(seed, { headless: true }); base.player.x = startX; prep(base); let plan = []; let solved = 0; const N = 12;
@@ -1836,6 +1961,10 @@ class GameEngine {
         for (let i = 0; i < 18; i++) P.spawn({ x: d.x + 9, y: GY - 28, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.8, col: pick(Math.random, ['#f2b632', '#ffffff', '#d8342c']), size: 1, g: 160 }); break;
       case 'drum': A.play('drum'); this.shake = Math.max(this.shake, 2); break;
       case 'boing': A.play('bounce'); break;
+      case 'pop': A.play('pop'); this.shake = Math.max(this.shake, 1.5); for (let i = 0; i < 6; i++) P.spawn({ x: d.x, y: d.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.4, col: pick(Math.random, ['#ffe08a', '#d8342c', '#ffffff']), size: 1, g: 300 }); break;
+      case 'snowdust': P.spawn({ x: d.x, y: d.y, vx: 20 + Math.random() * 30, vy: -10 - Math.random() * 20, life: 0.4, col: '#ffffff', size: 2, fade: true }); break;
+      case 'spray': P.spawn({ x: d.x, y: d.y, vx: 20 + Math.random() * 40, vy: -30 - Math.random() * 30, life: 0.4, col: Math.random() < .5 ? '#ffffff' : '#bfe4f8', size: 1, g: 200 }); break;
+      case 'splash': A.play('splash'); for (let i = 0; i < 16; i++) P.spawn({ x: d.x, y: d.y, vx: (Math.random() - .3) * 100, vy: -60 - Math.random() * 80, life: 0.7, col: Math.random() < .5 ? '#ffffff' : '#7ab8e0', size: 2, g: 300, fade: true }); break;
       case 'slurp': A.play('slurp'); break;
       case 'foxfire': for (let i = 0; i < 14; i++) P.spawn({ x: d.x + (Math.random() - .5) * 12, y: d.y, vx: (Math.random() - .5) * 60, vy: -30 - Math.random() * 50, life: 0.7, col: pick(Math.random, ['#7fd8ff', '#c9a0ff', '#e0f6ff']), size: 2, fade: true }); break;
       case 'whoosh': A.play('whoosh'); break;
