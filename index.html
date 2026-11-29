@@ -114,6 +114,7 @@ body{font-family:var(--body);font-size:16px}
       <div class="row">
         <button class="btn ghost" id="bHow">CARA MAIN</button>
         <button class="btn ghost" id="bSound">SUARA: ON</button>
+        <button class="btn ghost" id="bMusic">MUSIK: ON</button>
       </div>
       <p class="small">Spasi / &#8593; lompat &middot; &#8595; nunduk &middot; P jeda &middot; R ulang</p>
     </div>
@@ -219,10 +220,10 @@ class ScoreManager {
   load() {
     this.best = Store.get('ns_best', 0) | 0;
     this.deaths = Store.get('ns_deaths', 0) | 0;
-    this.muted = !!Store.get('ns_muted', false);
+    this.muted = !!Store.get('ns_muted', false); this.music = Store.get('ns_music', true) !== false;
     this.habits = Object.assign({ coinSeen: 0, coinTaken: 0, jumps: 0, earlyJumps: 0, slides: 0, signsPassed: 0, seen: {}, deathsBy: {} }, Store.get('ns_habits', {}));
   }
-  save() { Store.set('ns_best', this.best); Store.set('ns_deaths', this.deaths); Store.set('ns_muted', this.muted); Store.set('ns_habits', this.habits); }
+  save() { Store.set('ns_best', this.best); Store.set('ns_deaths', this.deaths); Store.set('ns_muted', this.muted); Store.set('ns_music', this.music); Store.set('ns_habits', this.habits); }
 }
 
 // ---------------- AudioEngine ----------------
@@ -274,6 +275,8 @@ class AudioEngine {
       case 'poof': this.noise(0.25, 0.35, 1400, 300, 'bandpass'); break;
       case 'thud': this.tone('sine', 110, 40, 0.25, 0.5); this.noise(0.15, 0.4, 800, 100); break;
       case 'ui': this.tone('square', 660, 880, 0.06, 0.14); break;
+      case 'firework': this.noise(0.5, 0.08, 1200, 200); this.tone('sine', 70, 40, 0.3, 0.08); break;
+      case 'zone': [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.16, i * 0.11)); break;
       case 'kitsune': this.tone('square', 1400, 1100, 0.07, 0.16); this.tone('square', 1400, 1100, 0.07, 0.16, 0.14); this.tone('sine', 300, 1200, 0.5, 0.2, 0.25, 30); break;
       case 'drum': this.tone('sine', 110, 45, 0.28, 0.6); this.noise(0.12, 0.35, 900, 120); break;
       case 'taiko': for (let i = 0; i < 5; i++) this.tone('sine', 140, 70, 0.08, 0.3, i * 0.05); break;
@@ -383,7 +386,132 @@ const PixelRenderer = {
 const SW = 1024;
 const Scenery = {
   build() {
-    return { far: this.far(), hills: this.hills(), mid: this.mid(), bamboo: this.bamboo() };
+    return {
+      far: this.far(),
+      biomes: {
+        desa: { hills: this.hills(), mid: this.mid(), front: this.bamboo(), ground: PixelRenderer.groundTile(), lip: '#4e9a3a' },
+        matsuri: this.matsuri(), salju: this.salju(), pantai: this.pantai()
+      }
+    };
+  },
+  f(X, col, a, b, w, h) { X.fillStyle = col; X.fillRect(Math.round(a), Math.round(b), w, h); },
+  hillsWith(o) {
+    const [c, x] = this.canvas(GY); const R = mulberry32(o.seed || 23), dy = o.dy || 0;
+    const top = i => { const t = i / SW * Math.PI * 2; return Math.round(128 + dy + Math.sin(t * 4 + 1) * 9 + Math.sin(t * 9 + 2) * 4 + Math.sin(t * 17) * 1.5); };
+    for (let i = 0; i < SW; i++) { const tp = top(i); this.f(x, o.base, i, tp, 1, GY - tp); this.f(x, o.top, i, tp, 1, 2); }
+    for (let k = 0; k < (o.specks || 140); k++) { const px = R() * SW | 0, py = top(px) + 2 + R() * 30; const col = R() < .5 ? o.speck[0] : o.speck[1];
+      if (o.pines) { this.f(x, col, px + 1, py - 6, 1, 2); this.f(x, col, px, py - 4, 3, 2); this.f(x, col, px - 1, py - 2, 5, 2); if (o.snowCap) this.f(x, '#ffffff', px + 1, py - 6, 1, 1); }
+      else { this.f(x, col, px, py - 3, 3, 3); this.f(x, col, px + 1, py - 5, 1, 2); } }
+    return c;
+  },
+  // ---- Matsuri: night festival ----
+  chochin(x, xe, px, py, white) {
+    const col = white ? '#f4ead0' : '#e04030', sh = white ? '#c8b890' : '#a02820';
+    this.f(x, '#2a2030', px + 1, py, 2, 1); this.f(x, col, px, py + 1, 4, 5); this.f(x, sh, px + 3, py + 1, 1, 5); this.f(x, '#2a2030', px, py + 3, 4, 1); this.f(x, '#2a2030', px + 1, py + 6, 2, 1);
+    if (xe) { this.f(xe, white ? '#fff0c0' : '#ff9a60', px - 1, py + 1, 6, 5); this.f(xe, '#ffe8b0', px + 1, py + 2, 2, 3); }
+  },
+  yatai(x, xe, sx, base, R) {
+    const w = 28, pal = [['#d8342c', '#f4ead0'], ['#2a5a9a', '#f4ead0'], ['#e8a020', '#f4ead0']][R() * 3 | 0];
+    this.f(x, '#3a2a20', sx, base - 22, 2, 22); this.f(x, '#3a2a20', sx + w - 2, base - 22, 2, 22);
+    this.f(x, '#7a5232', sx, base - 8, w, 8); this.f(x, '#9a6a3a', sx, base - 8, w, 1); this.f(x, '#5a3a24', sx + 2, base - 5, w - 4, 1);
+    for (let k = 0; k < w + 4; k += 3) { this.f(x, (k % 6) < 3 ? pal[0] : pal[1], sx - 2 + k, base - 24, 3, 6); this.f(x, pal[0], sx - 1 + k, base - 18, 1, 1); }
+    this.f(x, '#26365e', sx + 3, base - 17, w - 6, 5); for (let k = 6; k < w - 6; k += 6) this.f(x, '#f4ead0', sx + k, base - 15, 1, 1);
+    this.chochin(x, xe, sx + w - 6, base - 18, R() < .5);
+    if (xe) this.f(xe, '#ffcf80', sx + 2, base - 9, w - 4, 1);
+    for (let k = 0; k < 3; k++) this.f(x, ['#f4ead0', '#e8a020', '#5fbf6a'][k], sx + 5 + k * 6, base - 10, 3, 2);
+  },
+  matsuri() {
+    const R = mulberry32(61), base = 152;
+    const [m, x] = this.canvas(GY), [me, xe] = this.canvas(GY);
+    for (let i = 0; i < SW; i++) { const tp = base + Math.round(Math.sin(i / SW * Math.PI * 6) * 2); this.f(x, '#5a4a3e', i, tp, 1, GY - tp); this.f(x, '#7a6a58', i, tp, 1, 1); if ((i * 7) % 11 === 0) this.f(x, '#6a5a4c', i, tp + 3 + (i % 9), 1, 1); }
+    this.torii(x, 300, base + 1); this.torii(x, 760, base + 1);
+    for (let sx = 12; sx < SW - 40; sx += 64 + (R() * 30 | 0)) { if (Math.abs(sx - 300) < 36 || Math.abs(sx - 760) < 36) continue; this.yatai(x, xe, sx, base + 1, R); }
+    for (let p = 0; p < SW; p += 128) {
+      this.f(x, '#3a2a20', p, 70, 2, base - 69); const y0 = 76 + (R() * 10 | 0);
+      for (let k = 0; k <= 128; k++) this.f(x, '#2a2030', p + k, y0 + Math.round(Math.sin(k / 128 * Math.PI) * 14), 1, 1);
+      for (let k = 8; k < 124; k += 12) this.chochin(x, xe, p + k - 2, y0 + Math.round(Math.sin(k / 128 * Math.PI) * 14) + 1, R() < .3);
+    }
+    const [fr, xf] = this.canvas(GY), [fe, xfe] = this.canvas(GY);
+    for (let p = 40; p < SW; p += 150 + (R() * 60 | 0)) {
+      this.f(xf, '#3a2a20', p, 30, 2, GY - 30); this.f(xf, '#3a2a20', p, 30, 10, 2);
+      const col = ['#d8342c', '#26365e', '#f4ead0'][R() * 3 | 0], ink = col === '#f4ead0' ? '#d8342c' : '#f4ead0';
+      this.f(xf, col, p + 2, 32, 8, 44); for (let k = 0; k < 5; k++) this.f(xf, ink, p + 5, 37 + k * 8, 3, 4);
+      if (R() < .6) { const by = 8, bx = p + 30; this.f(xf, '#2a2030', bx + 6, 0, 1, by); this.f(xf, '#e04030', bx, by, 14, 18); this.f(xf, '#a02820', bx + 10, by, 4, 18); this.f(xf, '#1a1423', bx - 1, by, 16, 2); this.f(xf, '#1a1423', bx - 1, by + 16, 16, 2); this.f(xf, '#1a1423', bx + 3, by + 6, 7, 1); this.f(xf, '#1a1423', bx + 6, by + 4, 1, 9);
+        this.f(xfe, '#ff9a60', bx - 1, by + 2, 16, 14); this.f(xfe, '#ffe0a0', bx + 3, by + 5, 6, 8); }
+    }
+    return { hills: this.hillsWith({ base: '#4a4060', top: '#5a5078', speck: ['#3e3654', '#362f4a'], seed: 31 }), mid: m, midE: me, front: fr, frontE: fe, ground: this.groundStone(), lip: '#8a8478' };
+  },
+  groundStone() {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 40; const x = c.getContext('2d'), R = mulberry32(81);
+    this.f(x, '#6a645a', 0, 0, 32, 40);
+    for (let row = 0; row < 5; row++) { const y = row * 8, off = row % 2 ? 8 : 0; for (let k = -16; k < 32; k += 16) { this.f(x, row < 2 ? '#9a948a' : '#7a746a', k + off + 1, y + 1, 14, 6); this.f(x, row < 2 ? '#b0aa9e' : '#8a847a', k + off + 1, y + 1, 14, 1); } }
+    for (let i = 0; i < 14; i++) this.f(x, '#5a544a', R() * 32 | 0, R() * 40 | 0, 1, 1);
+    this.f(x, '#6a8a4a', 0, 0, 32, 1); for (let i = 0; i < 32; i += 5) this.f(x, '#8aaa5a', i, 0, 2, 1);
+    return c;
+  },
+  // ---- Salju: snowy mountain ----
+  pine(x, px, base, h, snow) {
+    const tiers = Math.max(3, Math.round(h / 9));
+    this.f(x, '#4a3424', px - 1, base - 5, 3, 5);
+    for (let t = 0; t < tiers; t++) { const ty = base - 5 - (t + 1) * (h - 5) / tiers, wdt = Math.round((tiers - t) * 2.6 + 2);
+      for (let r = 0; r < 7; r++) { const ww = Math.round(wdt * (r + 1) / 7); this.f(x, r < 2 ? '#3f6a58' : '#2f5a4a', px - ww, ty + r, ww * 2 + 1, 1); }
+      if (snow) { const ww = Math.round(wdt * 0.6); this.f(x, '#ffffff', px - ww, ty + 2, ww * 2 + 1, 1); this.f(x, '#e0ecf8', px - ww + 1, ty + 3, ww * 2 - 1, 1); } }
+    if (snow) this.f(x, '#ffffff', px, base - h - 1, 1, 2);
+  },
+  salju() {
+    const R = mulberry32(71); const [m, x] = this.canvas(GY), [me, xe] = this.canvas(GY);
+    const top = i => Math.round(148 + Math.sin(i / SW * Math.PI * 4 + .4) * 6 + Math.sin(i / SW * Math.PI * 14) * 2);
+    for (let i = 0; i < SW; i++) { const tp = top(i); this.f(x, '#e8eef8', i, tp, 1, GY - tp); this.f(x, '#ffffff', i, tp, 1, 2); for (let y = tp + 8; y < GY; y += 7) this.f(x, '#d0dcec', i, y, 1, 2); }
+    for (let k = 0; k < 26; k++) { const px = R() * SW | 0; this.pine(x, px, top(px) + 2, 18 + R() * 20, true); }
+    for (const px of [140, 520, 860]) { const b = top(px + 16) + 1; this.house(x, px, b, false); this.f(x, '#ffffff', px - 5, b - 12 - 14, 42, 3); this.f(x, '#eef3fa', px - 3, b - 12 - 11, 38, 2); this.f(x, '#ffffff', px + 6, b - 12 - 15, 20, 2);
+      for (let i = 4; i < 28; i += 8) this.f(xe, '#ffd890', px + i, b - 12 + 4, 4, 5); }
+    // onsen pool with steam
+    const ox = 330, ob = top(ox) + 6; this.f(x, '#7a8494', ox - 2, ob - 1, 46, 7); this.f(x, '#8fc4d8', ox, ob, 42, 5); this.f(x, '#bfe4f0', ox + 4, ob + 1, 10, 1);
+    for (let k = 0; k < 9; k++) this.f(x, 'rgba(255,255,255,0.55)', ox + 4 + k * 4, ob - 8 - (k % 3) * 4, 4, 3);
+    const [fr, xf] = this.canvas(GY);
+    for (let p = 30; p < SW; p += 110 + (R() * 90 | 0)) { this.pine(xf, p, GY, 70 + R() * 50, true); if (R() < .5) this.pine(xf, p + 14, GY, 40 + R() * 20, true); }
+    return { hills: this.hillsWith({ base: '#b8c8de', top: '#eef3fa', speck: ['#4a6a6a', '#3a5a5a'], pines: true, snowCap: true, seed: 41 }), mid: m, midE: me, front: fr, ground: this.groundSnow(), lip: '#ffffff' };
+  },
+  groundSnow() {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 40; const x = c.getContext('2d'), R = mulberry32(91);
+    this.f(x, '#4a4a5e', 0, 0, 32, 40); this.f(x, '#3a3a4e', 0, 22, 32, 18);
+    for (let i = 0; i < 20; i++) this.f(x, R() < .5 ? '#5a5a70' : '#34344a', R() * 32 | 0, 8 + R() * 32 | 0, 2, 1);
+    this.f(x, '#d0dcee', 0, 0, 32, 7); this.f(x, '#f4f8ff', 0, 0, 32, 4); this.f(x, '#ffffff', 0, 0, 32, 1);
+    for (let i = 0; i < 32; i++) { const d = (Math.sin(i * 1.3) + Math.sin(i * .5)) > .3 ? 2 : 1; this.f(x, '#d0dcee', i, 7, 1, d); if (i % 7 === 3) this.f(x, '#b8d8f0', i, 9, 1, 3); }
+    for (let i = 0; i < 5; i++) this.f(x, '#ffffff', R() * 32 | 0, 2 + R() * 3 | 0, 1, 1);
+    return c;
+  },
+  // ---- Pantai: rocky coast ----
+  coastPine(x, px, base, h, R) {
+    let cx = px, lean = (R() < .5 ? -1 : 1) * (0.2 + R() * 0.3);
+    for (let y = 0; y < h; y++) { cx += lean * (y > h * 0.4 ? 1.4 : 0.6); this.f(x, '#5a3a2a', cx, base - y, 3, 1); this.f(x, '#7a5a40', cx, base - y, 1, 1); }
+    for (let k = 0; k < 4; k++) { const fx = px + lean * h * (0.5 + k * 0.18) + (k % 2 ? 10 : -8), fy = base - h * (0.55 + k * 0.13), w = 16 + (R() * 10 | 0);
+      this.f(x, '#2f5a3a', fx - w / 2, fy, w, 4); this.f(x, '#2f5a3a', fx - w / 2 + 3, fy - 2, w - 6, 2); this.f(x, '#4a7a4a', fx - w / 2 + 3, fy - 2, w - 8, 1); }
+  },
+  pantai() {
+    const R = mulberry32(83); const [m, x] = this.canvas(GY);
+    const sea = ['#6ab0d8', '#5aa4d0', '#4f94c8', '#4486bc', '#3a7ab0'];
+    for (let y = 134; y < GY; y++) { this.f(x, sea[Math.min(4, (y - 134) / 8 | 0)], 0, y, SW, 1); }
+    this.f(x, '#cfe8f4', 0, 134, SW, 1);
+    for (let y = 138; y < 166; y += 5) for (let i = (y * 7) % 23; i < SW; i += 23 + (y % 3) * 6) { this.f(x, '#e8f6ff', i, y, 5, 1); this.f(x, '#ffffff', i + 1, y - 1, 2, 1); }
+    for (let i = 0; i < SW; i++) { const tp = 164 + Math.round(Math.sin(i / SW * Math.PI * 8) * 2); this.f(x, '#e8d4a0', i, tp, 1, GY - tp); this.f(x, '#ffffff', i, tp - 1, 1, 1); this.f(x, '#f4e4b8', i, tp, 1, 1); }
+    for (const bx of [120, 470, 820]) { const by = 142 + (bx % 5); this.f(x, '#6a3a24', bx, by, 18, 3); this.f(x, '#8a5a3a', bx + 2, by + 3, 14, 1); this.f(x, '#3a2a20', bx + 8, by - 14, 1, 14); for (let r = 0; r < 12; r++) this.f(x, '#f4ead0', bx + 9, by - 13 + r, Math.round(r * 0.6) + 1, 1); }
+    const rocks = [[260, 1], [640, 0], [930, 0]];
+    for (const [rx, big] of rocks) { const h = big ? 20 : 12, w = big ? 22 : 14, rb = 166;
+      for (let r = 0; r < h; r++) { const ww = Math.round(w * Math.sqrt(1 - Math.pow((h - r) / h, 2))); this.f(x, r < 3 ? '#9aa0a8' : '#6a7078', rx - ww / 2, rb - h + r, ww, 1); }
+      this.f(x, '#5a6068', rx, rb - h + 4, 2, h - 4); if (big) { this.f(x, '#c8322a', rx - 4, rb - h - 7, 1, 7); this.f(x, '#c8322a', rx + 3, rb - h - 7, 1, 7); this.f(x, '#1a1423', rx - 6, rb - h - 8, 12, 1); this.f(x, '#c8322a', rx - 5, rb - h - 6, 10, 1); }
+      this.f(x, '#ffffff', rx - w / 2 - 2, rb - 2, w + 4, 1); }
+    const [fr, xf] = this.canvas(GY);
+    for (let p = 60; p < SW; p += 180 + (R() * 90 | 0)) { this.coastPine(xf, p, GY, 60 + R() * 40, R); }
+    return { hills: this.hillsWith({ base: '#5a7a9a', top: '#6a8aaa', speck: ['#4a6a8a', '#46607e'], dy: 6, specks: 60, seed: 53 }), mid: m, front: fr, ground: this.groundSand(), lip: '#f4e4b8' };
+  },
+  groundSand() {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 40; const x = c.getContext('2d'), R = mulberry32(97);
+    this.f(x, '#e2c690', 0, 0, 32, 40); this.f(x, '#d0b07a', 0, 18, 32, 10); this.f(x, '#b89668', 0, 28, 32, 12);
+    for (let y = 6; y < 26; y += 5) for (let i = (y * 3) % 7; i < 32; i += 9) this.f(x, '#d4b884', i, y, 5, 1);
+    for (let i = 0; i < 4; i++) { const px = R() * 28 | 0, py = 8 + R() * 20 | 0; this.f(x, R() < .5 ? '#f7c6d6' : '#ffffff', px, py, 2, 1); }
+    this.f(x, '#f4e2b8', 0, 0, 32, 3); this.f(x, '#fff4d8', 0, 0, 32, 1);
+    return c;
   },
   canvas(h) { const c = document.createElement('canvas'); c.width = SW; c.height = h; return [c, c.getContext('2d')]; },
   far() {
@@ -486,6 +614,47 @@ const Scenery = {
     for (let i = 0; i < 70; i++) { const a = R() * Math.PI * 2, r = Math.sqrt(R()) * 11; f(R() < .3 ? '#f7c6d6' : (R() < .5 ? '#e89ab4' : '#f2b0c6'), px + 9 + Math.cos(a) * r * 1.3 | 0, base - 22 + Math.sin(a) * r * .8 | 0, 2, 2); }
   }
 };
+
+// ---------------- Zones (biomes) ----------------
+const ZONE_LEN = 5000, ZONE_BLEND = 420; // 500 m per zone, ~42 m crossfade
+const BIOMES = [
+  { key: 'desa', name: 'DESA SAWAH' },
+  { key: 'matsuri', name: 'MATSURI LENTERA' },
+  { key: 'salju', name: 'GUNUNG SALJU' },
+  { key: 'pantai', name: 'PANTAI KARANG' },
+];
+function biomeAt(x) {
+  const z = Math.floor(Math.max(0, x) / ZONE_LEN), local = Math.max(0, x) - z * ZONE_LEN;
+  return { z, cur: BIOMES[z % BIOMES.length].key, nxt: BIOMES[(z + 1) % BIOMES.length].key, blend: clamp((local - (ZONE_LEN - ZONE_BLEND)) / ZONE_BLEND, 0, 1) };
+}
+
+// ---------------- Music (procedural, per zone) ----------------
+const MUSIC = {
+  desa: { bpm: 128, root: 62, scale: [0, 2, 5, 7, 9], wave: 'square', lead: [0, 2, 4, -1, 3, 2, 0, -1, 2, 3, 4, 6, 5, -1, 4, -1, 4, 3, 2, -1, 0, 2, 1, -1, 0, -1, 2, -1, 1, 0, -1, -1], bass: [0, -1, -1, -1, 3, -1, -1, -1, 2, -1, -1, -1, 0, -1, -1, -1], perc: 'hat' },
+  matsuri: { bpm: 152, root: 65, scale: [0, 2, 5, 7, 9], wave: 'square', lead: [4, 4, 5, 4, 2, -1, 2, 4, 5, 7, 6, 5, 4, -1, -1, -1, 2, 4, 2, 0, 1, -1, 2, -1, 4, 5, 4, 2, 0, -1, 0, -1], bass: [0, -1, 0, -1, 3, -1, 3, -1, 4, -1, 4, -1, 0, -1, 0, -1], perc: 'taiko' },
+  salju: { bpm: 96, root: 57, scale: [0, 1, 5, 7, 8], wave: 'triangle', lead: [5, -1, -1, 4, -1, -1, 3, -1, 2, -1, -1, -1, -1, -1, -1, -1, 3, -1, 4, -1, 5, -1, 6, -1, 5, -1, -1, -1, -1, -1, -1, -1], bass: [0, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, -1, -1, -1], perc: null },
+  pantai: { bpm: 112, root: 60, scale: [0, 2, 4, 7, 9], wave: 'triangle', lead: [0, 2, 4, 5, 4, 2, -1, -1, 3, 4, 5, 7, 5, -1, 4, -1, 2, -1, 4, -1, 2, 0, -1, -1, 1, 2, 0, -1, -1, -1, -1, -1], bass: [0, -1, -1, 0, 3, -1, -1, -1, 4, -1, -1, 4, 3, -1, -1, -1], perc: 'shaker' },
+};
+const midiHz = n => 440 * Math.pow(2, (n - 69) / 12);
+function degreeMidi(song, d, oct = 0) { const sc = song.scale; return song.root + sc[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5) + 12 * oct; }
+class Music {
+  constructor(audio) { this.a = audio; this.on = true; this.playing = false; this.zone = 'desa'; this.pending = null; this.step = 0; this.next = 0; this.timer = setInterval(() => this.tick(), 90); }
+  setZone(k) { if (k !== this.zone) this.pending = k; }
+  tick() {
+    const A = this.a, c = A.ctx; if (!this.playing || !this.on || !A.ok) { this.next = 0; return; }
+    const song = () => MUSIC[this.zone]; if (this.next < c.currentTime) this.next = c.currentTime + 0.05;
+    while (this.next < c.currentTime + 0.3) {
+      if (this.pending && this.step % 16 === 0) { this.zone = this.pending; this.pending = null; this.step = 0; }
+      const S = song(), st = 60 / S.bpm / 2, dl = Math.max(0, this.next - c.currentTime), i = this.step;
+      const n = S.lead[i % S.lead.length]; if (n >= 0) A.tone(S.wave, midiHz(degreeMidi(S, n)), 0, st * 0.9, S.wave === 'square' ? 0.035 : 0.06, dl);
+      const b = S.bass[i % S.bass.length]; if (b >= 0) A.tone('triangle', midiHz(degreeMidi(S, b, -2)), 0, st * 1.8, 0.07, dl);
+      if (S.perc === 'hat' && i % 2 === 1) A.noise(0.03, 0.025, 8000, 6000, 'highpass', dl);
+      if (S.perc === 'taiko' && [0, 6, 8, 12].includes(i % 16)) A.tone('sine', 95, 45, 0.18, 0.12, dl);
+      if (S.perc === 'shaker') A.noise(0.04, 0.012, 5000, 3000, 'bandpass', dl);
+      this.step++; this.next += st;
+    }
+  }
+}
 
 // ---------------- Player ----------------
 class Player {
@@ -1271,6 +1440,8 @@ class ParticleSystem {
     for (const p of this.pool) {
       if (!p.on) continue; const x = Math.round(p.screen ? p.x : p.x - cam), y = Math.round(p.y); const a = 1 - p.t / p.life;
       ctx.globalAlpha = p.fade ? a : 1; ctx.fillStyle = p.col; const s = p.grow ? Math.max(1, Math.round(p.size * (0.6 + p.t / p.life * 1.4))) : p.size;
+      if (p.kind === 'bird') { const f = Math.floor(p.t * 5 + p.spin) % 2; ctx.fillRect(x - 2, y - f, 1, 1); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x + 2, y - f, 1, 1); continue; }
+      if (p.kind === 'streak') { ctx.fillRect(x, y, 4, 1); continue; }
       if (p.kind === 'leaf') { const f = Math.floor(p.t * 6 + p.spin) % 2; ctx.fillRect(x, y, f ? 2 : 1, f ? 1 : 2); } else ctx.fillRect(x - (s >> 1), y - (s >> 1), s, s);
     }
     ctx.globalAlpha = 1;
@@ -1290,6 +1461,7 @@ class InputManager {
       else if (c === 'KeyR') engine.restart();
       else if (c === 'KeyP' || c === 'Escape') engine.togglePause();
       else if (c === 'KeyM') engine.toggleMute();
+      else if (c === 'KeyN') engine.toggleMusic();
       else if (c === 'Backquote' || c === 'F2') { ev.preventDefault(); engine.debug.toggle(); }
       else if (c === 'KeyI' && engine.debug.on) engine.debug.toggleInvincible();
       else if (c === 'Enter' && (engine.state === 'menu' || engine.state === 'over')) engine.start();
@@ -1377,7 +1549,7 @@ class UIManager {
     this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast'), rotate: $('rotate') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
-    click('bSound', () => engine.toggleMute()); click('bMute', () => engine.toggleMute());
+    click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
     click('bPause', () => engine.togglePause()); click('bResume', () => engine.togglePause());
     click('bPRetry', () => engine.restart()); click('bPMenu', () => engine.toMenu());
     click('bRetry', () => engine.restart()); click('bRetry2', () => engine.restart()); click('bMenu', () => engine.toMenu());
@@ -1397,7 +1569,7 @@ class UIManager {
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play'; this.el.touch.classList.toggle('on', on); this.el.rotate.hidden = !(on && innerHeight > innerWidth); }
   refreshStats() {
     const sm = this.e.scores; this.$('mBest').textContent = sm.best; this.$('mDeaths').textContent = sm.deaths;
-    this.$('bSound').textContent = 'SUARA: ' + (sm.muted ? 'OFF' : 'ON'); this.$('bMute').innerHTML = sm.muted ? '&times;' : '&#9834;';
+    this.$('bSound').textContent = 'SUARA: ' + (sm.muted ? 'OFF' : 'ON'); this.$('bMusic').textContent = 'MUSIK: ' + (sm.music ? 'ON' : 'OFF'); this.$('bMute').innerHTML = sm.muted ? '&times;' : '&#9834;';
     this.$('hBest').textContent = sm.best; this.$('hDeaths').textContent = sm.deaths;
     const saved = this.e.savedCheckpoint(); this.$('bContinue').hidden = !saved; if (saved) this.$('bContinue').textContent = 'LANJUT ' + Math.floor(saved.x / 10) + ' m';
     const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
@@ -1528,6 +1700,12 @@ const SelfTest = {
         if (k.diam || !k.nunduk || t.diam || t.nunduk || !t.multi) ok = false;
         rows.push(s + ': kodok diam ' + (k.diam ? 'selamat' : 'mati') + '/nunduk ' + k.nunduk + ' jalan; taiko diam ' + (t.diam ? 'selamat' : 'mati') + '/nunduk ' + t.nunduk + '/multi-lompat ' + t.multi + ' jalan'); }
       add('Kodok wajib nunduk, Taiko wajib lompat berirama', ok, rows.join('; ')); }
+    // 7g. zones: order, crossfade window and assets
+    { const a = biomeAt(100), b = biomeAt(ZONE_LEN - 100), c2 = biomeAt(ZONE_LEN + 10), d = biomeAt(ZONE_LEN * 4 + 10);
+      const L = PixelRenderer.layers.biomes, keys = BIOMES.map(x => x.key); const assets = keys.every(k => L[k] && L[k].mid && L[k].hills && L[k].front && L[k].ground && L[k].mid.width === SW);
+      const songs = keys.every(k => MUSIC[k] && MUSIC[k].lead.every(n => n < 0 || isFinite(midiHz(degreeMidi(MUSIC[k], n))))); 
+      const ok = a.cur === 'desa' && a.blend === 0 && b.cur === 'desa' && b.nxt === 'matsuri' && b.blend > 0 && b.blend < 1 && c2.cur === 'matsuri' && d.cur === 'desa' && assets && songs;
+      add('Zona & musik', ok, 'urutan ' + keys.join(' → ') + ' tiap ' + (ZONE_LEN / 10) + ' m, transisi ' + (ZONE_BLEND / 10) + ' m; aset ' + (assets ? 'lengkap' : 'KURANG') + '; lagu ' + (songs ? 'valid' : 'RUSAK')); }
     // 7e. checkpoint: resuming rebuilds the exact same course after the shrine
     { const w = new World(21, { headless: true }); w.invincible = true; let guard = 0; while (!w.checkpoint && guard++ < 40000) w.step(STEP);
       const cp = w.checkpoint; let same = false, detail = 'cek poin tidak tercapai';
@@ -1586,7 +1764,7 @@ class GameEngine {
   constructor() {
     this.canvas = document.getElementById('screen'); this.ctx = this.canvas.getContext('2d');
     this.buf = document.createElement('canvas'); this.bctx = this.buf.getContext('2d');
-    this.scores = new ScoreManager(); this.audio = new AudioEngine(); this.audio.muted = this.scores.muted;
+    this.scores = new ScoreManager(); this.audio = new AudioEngine(); this.audio.muted = this.scores.muted; this.music = new Music(this.audio); this.music.on = this.scores.music; this.zoneIdx = 0;
     this.particles = new ParticleSystem(380); this.ui = new UIManager(this); this.input = new InputManager(this); this.debug = new DebugManager(this);
     PixelRenderer.build(); this.state = 'menu'; this.paused = false; this.acc = 0; this.lastTs = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1;
     this.camX = 0; this.prevCam = 0; this.menuT = 0; this.overT = 0; this.ov = []; this.fixedSeed = null; this.lastCause = null; this.sameStreak = 0; this.msgRng = mulberry32(Date.now() & 0xffff);
@@ -1611,7 +1789,7 @@ class GameEngine {
   newWorld() {
     const seed = this.fixedSeed || ((Math.random() * 1e9) >>> 0);
     this.world = new World(seed, { habits: this.scores.habits, listener: (t, d) => this.onEvent(t, d) });
-    this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - PLAYER_SX; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
+    this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - PLAYER_SX; this.zoneIdx = 0; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
   start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
   restart() { const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.start(); }
@@ -1623,14 +1801,15 @@ class GameEngine {
     const w = new World(cp.seed, { habits: cp.habits, listener: (t, d) => this.onEvent(t, d) }); w.director.restore(cp.dir);
     w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.checkpoint = cp;
     const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine);
-    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
+    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
   }
-  toMenu() { this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
+  toMenu() { this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
     if (this.state !== 'play') return; this.paused = !this.paused; this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
     this.input.keyJump = this.input.keyDown = false; this.input.syncHeld(); this.input.syncDown();
   }
+  toggleMusic() { this.scores.music = !this.scores.music; this.music.on = this.scores.music; this.scores.save(); this.ui.refreshStats(); this.audio.unlock(); }
   toggleMute() { this.scores.muted = !this.scores.muted; this.audio.muted = this.scores.muted; this.scores.save(); this.ui.refreshStats(); if (!this.audio.muted) { this.audio.unlock(); this.audio.play('ui'); } }
   // ---- events from the simulation: sound, particles, juice ----
   onEvent(t, d) {
@@ -1697,6 +1876,8 @@ class GameEngine {
       else { this.dieT += dt; const sdt = dt * (this.dieT < 0.5 ? 0.35 : 1); this.updateDeathAnim(sdt); this.particles.update(sdt); }
       if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; this.ui.gameOver(this.overInfo); }
     } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); this.drawReplay(dt); }
+    this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
+    { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.toast('ZONA ' + (z + 1) + ': ' + BIOMES[z % BIOMES.length].name, 2.4); this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
     this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1);
   }
@@ -1750,8 +1931,14 @@ class GameEngine {
     for (let i = 0; i < 5; i++) { const cx = ((i * 211 - cam * 0.06 - tt * 3) % (W + 80) + W + 80) % (W + 80) - 40, cy = 18 + (i * 37) % 60; drawBgCloud(c, cx, cy, nightAmt); }
     // parallax strips
     const L = PixelRenderer.layers, strip = (img, f, y = 0) => { const off = ((cam * f) % SW + SW) % SW; for (let x = -off; x < W; x += SW) c.drawImage(img, Math.round(x), y); };
-    strip(L.far, 0.08); strip(L.hills, 0.18); strip(L.mid, 0.32); strip(L.bamboo, 0.55);
+    const bz = biomeAt(cam + PLAYER_SX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
+    const layer = (key, f) => { if (B0[key]) strip(B0[key], f); if (bz.blend > 0 && B1[key]) { c.globalAlpha = bz.blend; strip(B1[key], f); c.globalAlpha = 1; } };
+    strip(L.far, 0.08); layer('hills', 0.18); layer('mid', 0.32); layer('front', 0.55);
     const tn = TINT[ph.a], tn2 = TINT[ph.b], ta = lerp(tn[0], tn2[0], ph.t); if (ta > 0.01) { c.globalAlpha = ta; c.fillStyle = ph.t < 0.5 ? tn[1] : tn2[1]; c.fillRect(0, 0, W, GY); c.globalAlpha = 1; }
+    // emissive layers (festival lanterns, warm windows) glow through the night tint
+    const glow = 0.15 + 0.85 * Math.max(nightAmt, ta > 0.1 ? 0.4 : 0);
+    const emis = (key, f) => { if (B0[key]) { c.globalAlpha = glow * (1 - bz.blend); strip(B0[key], f); } if (bz.blend > 0 && B1[key]) { c.globalAlpha = glow * bz.blend; strip(B1[key], f); } c.globalAlpha = 1; };
+    emis('midE', 0.32); emis('frontE', 0.55);
     // ground
     this.drawGround(c, cam, W, w);
     // obstacles
@@ -1786,14 +1973,16 @@ class GameEngine {
     const o = Math.max(1, Math.round(size / 6)); ctx.fillStyle = '#0e0b16'; ctx.fillText(text, Math.round(x) + o, Math.round(y) + o); ctx.fillStyle = col; ctx.fillText(text, Math.round(x), Math.round(y));
   }
   drawGround(c, cam, W, w) {
-    const tile = PixelRenderer.sprites.ground; if (!this.gpat) this.gpat = c.createPattern(tile, 'repeat');
+    const L = PixelRenderer.layers.biomes, bz = this.biome || biomeAt(cam); this.gpats = this.gpats || {};
+    const pat = k => this.gpats[k] || (this.gpats[k] = c.createPattern(L[k].ground, 'repeat'));
     c.fillStyle = '#140c18'; c.fillRect(0, GY, W, LOGIC_H - GY);
     const holes = w.holes.filter(h => h.x2 > cam && h.x1 < cam + W).sort((a, b) => a.x1 - b.x1); let x = cam; const segs = [];
     for (const h of holes) { if (h.x1 > x) segs.push([x, h.x1]); x = Math.max(x, h.x2); } if (x < cam + W) segs.push([x, cam + W]);
-    const off = ((cam % 32) + 32) % 32; c.save(); c.translate(-off, GY); c.fillStyle = this.gpat;
-    for (const [a, b] of segs) { const x1 = Math.round(a - cam) + off, x2 = Math.round(b - cam) + off; if (x2 > x1) c.fillRect(x1, 0, x2 - x1, LOGIC_H - GY); }
-    c.restore();
-    for (const h of holes) { const x1 = Math.round(h.x1 - cam), x2 = Math.round(h.x2 - cam); c.fillStyle = '#2a1820'; c.fillRect(x1 - 1, GY + 2, 2, LOGIC_H - GY); c.fillRect(x2 - 1, GY + 2, 2, LOGIC_H - GY); c.fillStyle = '#4e9a3a'; c.fillRect(x1 - 2, GY, 2, 3); c.fillRect(x2, GY, 2, 3); c.fillStyle = '#0a0610'; c.fillRect(x1 + 1, GY + 6, Math.max(0, x2 - x1 - 2), LOGIC_H - GY); }
+    const off = ((cam % 32) + 32) % 32;
+    const paint = k => { c.save(); c.translate(-off, GY); c.fillStyle = pat(k); for (const [a, b] of segs) { const x1 = Math.round(a - cam) + off, x2 = Math.round(b - cam) + off; if (x2 > x1) c.fillRect(x1, 0, x2 - x1, LOGIC_H - GY); } c.restore(); };
+    paint(bz.cur); if (bz.blend > 0) { c.globalAlpha = bz.blend; paint(bz.nxt); c.globalAlpha = 1; }
+    const lip = (bz.blend > 0.5 ? L[bz.nxt] : L[bz.cur]).lip;
+    for (const h of holes) { const x1 = Math.round(h.x1 - cam), x2 = Math.round(h.x2 - cam); c.fillStyle = '#2a1820'; c.fillRect(x1 - 1, GY + 2, 2, LOGIC_H - GY); c.fillRect(x2 - 1, GY + 2, 2, LOGIC_H - GY); c.fillStyle = lip; c.fillRect(x1 - 2, GY, 2, 3); c.fillRect(x2, GY, 2, 3); c.fillStyle = '#0a0610'; c.fillRect(x1 + 1, GY + 6, Math.max(0, x2 - x1 - 2), LOGIC_H - GY); }
   }
   drawPlayer(c, cam, alpha) {
     const w = this.world, p = w.player, S = PixelRenderer.sprites;
@@ -1823,7 +2012,19 @@ class GameEngine {
     for (let i = 1; i <= 6; i++) { const yy = y + Math.round(Math.sin(t * 14 * sp - i * 0.9) * (i * 0.35)) + (slide ? -1 : 0) + (i > 3 ? 1 : 0); c.fillStyle = i < 4 ? '#d8342c' : '#8e1c22'; c.fillRect(x - i, yy, 1, i < 5 ? 2 : 1); }
   }
   ambient(cam, W, night) {
-    const P = this.particles;
+    const P = this.particles, bz = this.biome || { cur: 'desa', nxt: 'desa', blend: 0 }, k = bz.blend > 0.5 ? bz.nxt : bz.cur, R = Math.random;
+    if (k === 'matsuri') {
+      if (R() < 0.08) P.spawn({ screen: true, x: R() * W, y: GY - R() * 30, vx: (R() - .5) * 10, vy: -12 - R() * 14, life: 2.2, col: R() < .5 ? '#ffb050' : '#ffe08a', size: 1, fade: true });
+      if (night > 0.3 && R() < 0.012) { const fx = 30 + R() * (W - 60), fy = 18 + R() * 50, col = pick(R, ['#ff5a6a', '#ffe08a', '#7fd8ff', '#9ef59e', '#f7a0ff']); this.audio.play('firework');
+        for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, v = 30 + R() * 14; P.spawn({ screen: true, x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 25, life: 1.3, col: i % 4 ? col : '#ffffff', size: 1, fade: true }); } }
+      return;
+    }
+    if (k === 'salju') { if (R() < 0.2) P.spawn({ screen: true, x: R() * (W + 60), y: -3, vx: -8 - R() * 14, vy: 16 + R() * 12, life: 9, col: '#ffffff', size: R() < .3 ? 2 : 1 }); return; }
+    if (k === 'pantai') {
+      if (R() < 0.006) { const dir = R() < .5 ? 1 : -1; P.spawn({ screen: true, x: dir > 0 ? -6 : W + 6, y: 24 + R() * 60, vx: dir * (14 + R() * 10), vy: (R() - .5) * 4, life: 30, col: night > .5 ? '#c8d0e8' : '#ffffff', kind: 'bird', spin: R() * 6 }); }
+      if (R() < 0.05) P.spawn({ screen: true, x: W + 4, y: 60 + R() * 110, vx: -60 - R() * 40, vy: 0, life: 6, col: 'rgba(255,255,255,0.5)', size: 1, kind: 'streak' });
+      return;
+    }
     if (Math.random() < 0.08) { const sakura = Math.random() < 0.5; P.spawn({ screen: true, x: Math.random() * W + 40, y: -4, vx: -20 - Math.random() * 30, vy: 14 + Math.random() * 14, life: 6, col: sakura ? '#f7b6cc' : '#7fc05a', kind: 'leaf', spin: Math.random() * 6 }); }
     if (night > 0.4 && Math.random() < 0.05) P.spawn({ screen: true, x: Math.random() * W, y: 120 + Math.random() * 50, vx: (Math.random() - .5) * 10, vy: -4, life: 2.5, col: '#e8ff7a', size: 1, fade: true });
   }
