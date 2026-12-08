@@ -294,6 +294,7 @@ class AudioEngine {
       case 'taiko': for (let i = 0; i < 5; i++) this.tone('sine', 140, 70, 0.08, 0.3, i * 0.05); break;
       case 'kodok': this.tone('square', 180, 120, 0.12, 0.2); this.tone('square', 150, 90, 0.16, 0.2, 0.13); break;
       case 'slurp': this.tone('sawtooth', 900, 200, 0.14, 0.14); break;
+      case 'krek': this.noise(0.06, 0.35, 4000, 1500, 'highpass'); this.noise(0.06, 0.3, 3500, 1200, 'highpass', 0.09); this.tone('sawtooth', 140, 90, 0.25, 0.1, 0.02); break;
       case 'snap': this.noise(0.12, 0.6, 6000, 1500, 'highpass'); this.tone('square', 900, 120, 0.25, 0.2, 0.05); break;
       case 'zap': this.noise(0.15, 0.35, 5000, 2000, 'highpass'); this.tone('sawtooth', 880, 220, 0.15, 0.12); break;
     }
@@ -1162,12 +1163,14 @@ class Plate extends Ob {
   }
 }
 
-// 16. Rope bridge: perfectly safe if you just run. Jump near it and the rope gets cut.
+// 16. Rope bridge: looks safe. A third of the way across it creaks ("KREK..."), and in the middle it gives way.
+//     Jump when it creaks: one jump from there reaches the far side. Jumping early does not help, it is wider than one jump.
 class Bridge extends Ob {
   constructor(w, x, s) { super(w, x); this.cause = 'bridge'; this.W = Math.round(s * SINGLE_AIR + 18); }
   update(dt) {
-    super.update(dt); const p = this.p, s = this.w.speed;
-    if (this.st === 'idle' && p.justJumped && p.x > this.x - s * 0.35 && p.x < this.x + this.W) {
+    super.update(dt); const p = this.p;
+    if (this.st === 'idle' && p.x >= this.x + this.W * 0.3) { this.set('creak'); this.trigger('krek'); }
+    if (this.st === 'creak' && p.x >= this.x + this.W * 0.5) {
       this.set('snap'); this.w.holes.push({ x1: this.x, x2: this.x + this.W, cause: 'bridge' }); this.trigger('snap');
       for (let i = 0; i < 8; i++) this.w.emit('debris', { x: this.x + Math.random() * this.W, y: GY });
     }
@@ -1175,11 +1178,12 @@ class Bridge extends Ob {
   touch() { return false; }
   right() { return this.x + this.W + 12; }
   draw(r) {
-    const x = this.x, W = this.W, snap = this.st === 'snap', k = snap ? this.stT : 0;
+    const x = this.x, W = this.W, snap = this.st === 'snap', k = snap ? this.stT : 0, creak = this.st === 'creak';
     r.px(x - 3, GY - 16, 3, 18, '#5a3a24'); r.px(x + W, GY - 16, 3, 18, '#5a3a24'); r.px(x - 3, GY - 16, 1, 18, '#8a6a3a'); r.px(x + W, GY - 16, 1, 18, '#8a6a3a');
     if (!snap) {
       r.px(x, GY + 3, W, LOGIC_H - GY - 3, '#0a0610'); r.px(x, GY + 2, W, 1, '#2a1820');
-      for (let i = 0; i < W; i += 6) { const sag = Math.round(Math.sin((i + 3) / W * Math.PI) * 2); r.px(x + i, GY + sag, 5, 2, '#a8743e'); r.px(x + i, GY + sag, 5, 1, '#c8915a'); }
+      for (let i = 0; i < W; i += 6) { const sag = Math.round(Math.sin((i + 3) / W * Math.PI) * 2) + (creak && Math.abs(i - W / 2) < W * 0.3 ? Math.floor(this.t * 40 + i) % 2 : 0); r.px(x + i, GY + sag, 5, 2, '#a8743e'); r.px(x + i, GY + sag, 5, 1, '#c8915a'); }
+      if (creak) { r.px(x + W / 2 - 1, GY, 1, 2, '#1a1423'); r.px(x + W / 2 + 4, GY + 1, 1, 2, '#1a1423'); r.label(x + W / 2, GY - 24, 'KREK...', '#ffe08a', 4.5); }
       for (let i = 0; i < W; i += 3) { const sag = Math.round(Math.sin(i / W * Math.PI) * 5); r.px(x + i, GY - 13 + sag, 3, 1, '#d8c090'); }
     } else {
       for (let i = 0; i < W; i += 6) { const dy = k * k * 420 * (0.6 + ((i * 7) % 5) / 10); if (dy < 60) r.px(x + i, GY + dy, 5, 2, '#a8743e'); }
@@ -1527,7 +1531,7 @@ const TRAP_DEFS = {
   victory: { lead: () => 0, len: () => 44, build: (w, x) => [new Victory(w, x)] },
   delayed: { lead: () => 0, len: s => 16 + s * 1.25, build: (w, x) => [new Plate(w, x)] },
   checkpoint: { lead: () => 0, len: () => 24, build: (w, x) => [new Checkpoint(w, x)] },
-  bridge: { lead: s => s * 0.35, len: s => Math.round(s * SINGLE_AIR + 18), build: (w, x, s) => [new Bridge(w, x, s)] },
+  bridge: { lead: () => 10, len: s => Math.round(s * SINGLE_AIR + 18), build: (w, x, s) => [new Bridge(w, x, s)] },
   boss: { special: true, lead: () => 0, len: s => s * 1.08 * bossDuration('desa', s), build: (w, x, s, v) => [new Boss(w, x, v || 'desa')] },
   petasan: { lead: () => 10, len: () => 60, build: (w, x) => [new Petasan(w, x)] },
   bolaSalju: { lead: () => 150, len: () => 26, build: (w, x) => [new BolaSalju(w, x)] },
@@ -1815,7 +1819,7 @@ const DEATH_MSG = {
   sneaky: ['Dia lebih ninja dari lu.', 'Ninja kalah sama ninja semak-semak.'],
   victory: ['FINISH-nya kabur duluan.', 'Menang? Mimpi kali.'],
   delayed: ['Jebakannya sabar. Lu nggak.', 'Klik... terus mati. Telat sadar.'],
-  bridge: ['Jembatannya aman. Lu aja yang lompat.', 'Ngapain lompat di jembatan, bro?', 'Kebiasaan lompat. Tali putus, lu juga.'],
+  bridge: ['Jembatannya PHP. Kelihatan kuat, ternyata rapuh.', 'Udah denger KREK, masih jalan santai.', 'Jembatan gantung, harapan lu yang putus.'],
   boss_desa: ['Kena biji tanuki. Malu sama hutan.', 'Tanukinya nabuh perut, lu nabuh tanah.'],
   boss_matsuri: ['Daruma jatuh tujuh kali bangun delapan. Lu jatuh sekali, tamat.', 'Kena roket festival. Meriah, tapi mati.'],
   boss_salju: ['Yuki-onna niup dikit, lu langsung beku.', 'Dingin banget sikap bosnya.'],
@@ -2003,12 +2007,15 @@ const SelfTest = {
         for (const plan of all) { const r = Sim.run(setup, plan, { speed: s, endX }); if (!(r.alive && r.grounded)) continue; if (plan.filter(a => a.a === 'jp').length >= 2) dbl++; else single++; }
         if (single > 0 || dbl === 0) ok = false; rows.push(s + 'px/s: ' + single + ' tunggal, ' + dbl + ' ganda'); }
       add('Lubang melebar wajib lompat ganda', ok, 'rencana yang selamat — ' + rows.join('; ')); }
-    // 7c. rope bridge: running across is safe, jumping near it snaps it
+    // 7c. rope bridge: walking across collapses it in the middle; jumping at the creak survives; an early single jump falls short
     { const rows = []; let ok = true;
       for (const s of [140, 230, 320]) { const x0 = 500, W = TRAP_DEFS.bridge.len(s), setup = w => w.obstacles.push(new Bridge(w, x0, s)), endX = x0 + W + s * 0.8;
-        const run = Sim.run(setup, [], { speed: s, endX }); const jump = Sim.run(setup, [{ x: x0 - 8, a: 'jp' }, { x: x0 + s * 0.5, a: 'jr' }], { speed: s, endX });
-        if (!run.alive || jump.alive || jump.world.dead.cause !== 'bridge') ok = false; rows.push(s + ': lari ' + (run.alive ? 'selamat' : 'mati') + ', lompat ' + (jump.alive ? 'selamat' : 'jatuh')); }
-      add('Jembatan Gantung: lari aman, lompat runtuh', ok, rows.join('; ')); }
+        const walk = Sim.run(setup, [], { speed: s, endX });
+        const onCreak = Sim.run(setup, [{ x: x0 + W * 0.3 + 2, a: 'jp' }, { x: x0 + W * 0.3 + s * 0.5, a: 'jr' }], { speed: s, endX });
+        const early = Sim.run(setup, [{ x: x0 - 4, a: 'jp' }, { x: x0 + s * 0.5, a: 'jr' }], { speed: s, endX });
+        if (walk.alive || walk.world.dead.cause !== 'bridge' || !onCreak.alive || early.alive) ok = false;
+        rows.push(s + ': jalan ' + (walk.alive ? 'selamat' : 'jatuh di tengah') + ', lompat saat KREK ' + (onCreak.alive ? 'selamat' : 'jatuh') + ', lompat dari awal ' + (early.alive ? 'selamat' : 'jatuh')); }
+      add('Jembatan Gantung: runtuh di tengah, lompat saat KREK', ok, rows.join('; ')); }
     // 7d. kitsune curse swaps jump and slide, then wears off
     { const w = new World(4, { headless: true, noDirector: true, speed: 160 }); w.step(STEP); w.curseT = 1;
       w.input.jumpPressed = true; w.input.jumpHeld = true; for (let i = 0; i < 6; i++) w.step(STEP); const slidOnJump = w.player.sliding && w.player.onGround; w.input.jumpHeld = false; for (let i = 0; i < 60; i++) w.step(STEP);
