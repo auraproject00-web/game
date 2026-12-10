@@ -69,6 +69,11 @@ body{font-family:var(--body);font-size:16px}
 .dailybox{background:var(--sumi);border:2px dashed var(--gold);padding:10px;margin:0 0 12px;text-align:left}
 .dailybox b{font-family:var(--pixel);font-size:11px;color:var(--gold)}
 .dailybox textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;background:var(--ink);color:var(--paper);border:1px solid #3a3150;font:13px/1.5 var(--body);resize:none;padding:6px}
+.prog{position:relative;height:8px;margin-top:6px;background:rgba(244,233,208,.18);border:1px solid rgba(244,233,208,.5);width:clamp(110px,18vw,170px)}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#5fbf6a 0 25%,#d8342c 25% 50%,#9fd6ff 50% 75%,#4a8cc4 75%)}
+.prog span{position:absolute;right:-16px;top:-6px;font-size:13px;text-shadow:none}
+.ending h2{font-family:var(--pixel);font-size:clamp(28px,6vw,48px);color:var(--gold);margin:0 0 6px;text-shadow:4px 4px 0 var(--red-dk)}
+.ending .rank{font-size:clamp(17px,3.4vw,22px);margin:4px 0 12px;color:var(--paper)}
 .hudmode{display:block;width:fit-content;color:var(--ink);background:var(--gold);padding:0 4px;margin-bottom:3px;text-shadow:none}
 .replaylbl{font-family:var(--pixel);font-size:9px;color:var(--red);margin-bottom:4px}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-family:var(--pixel);font-size:clamp(12px,2.6vw,20px);color:var(--gold);text-shadow:3px 3px 0 var(--ink);pointer-events:none;white-space:nowrap}
@@ -83,7 +88,7 @@ body{font-family:var(--body);font-size:16px}
   <canvas id="screen" aria-label="Arena permainan Ninja Sabar"></canvas>
 
   <div id="hud" hidden>
-    <div class="hudbox" id="hudL"><span class="hudmode" id="hMode" hidden>HARIAN</span><span class="k">SKOR</span> <span id="hScore">0</span><br><span class="k">TERBAIK</span> <span id="hBest">0</span></div>
+    <div class="hudbox" id="hudL"><span class="hudmode" id="hMode" hidden>HARIAN</span><span class="k">SKOR</span> <span id="hScore">0</span><br><span class="k">TERBAIK</span> <span id="hBest">0</span><div class="prog" id="hProg" hidden title="Perjalanan ke Kuil Kesabaran"><i id="hProgFill"></i><span>⛩</span></div></div>
     <div class="hudbtns">
       <div class="hudbox" style="margin-right:4px"><span class="k">MATI</span> <span id="hDeaths">0</span></div>
       <button class="ib" id="bRetry" title="Ulang (R)" aria-label="Ulang">&#8635;</button>
@@ -102,10 +107,11 @@ body{font-family:var(--body);font-size:16px}
   <div class="layer" id="menu">
     <div class="panel">
       <h1 class="logo"><span class="l1">NINJA</span><span class="l2">SABAR<span class="stamp">忍</span></span></h1>
-      <p class="tag">Lari, lompat, dan jangan percaya apa pun.</p>
+      <p class="tag">Lari ke Kuil Kesabaran di 2000 m. Jangan percaya apa pun.</p>
       <div class="row"><button class="btn red big" id="bStart">MULAI</button><button class="btn big" id="bContinue" hidden>LANJUT</button></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="bDaily">HARIAN</button></div>
       <p class="small" id="mDaily" style="margin-top:6px">Tantangan harian: lintasan sama untuk semua orang</p>
+      <p class="small" id="mClear" hidden style="color:var(--gold)"></p>
       <div class="stats">
         <div class="stat"><span>Skor Terbaik</span><b id="mBest">0</b></div>
         <div class="stat"><span>Total Mati</span><b id="mDeaths">0</b></div>
@@ -123,7 +129,8 @@ body{font-family:var(--body);font-size:16px}
     <div class="panel howto">
       <h2>CARA MAIN</h2>
       <ul>
-        <li>Ninja lari sendiri. Tugasmu cuma bertahan hidup.</li>
+        <li>Ninja lari sendiri. Tujuanmu: <b>Kuil Kesabaran di 2000 m</b>, lewat 4 zona dan 4 bos.</li>
+        <li>Ada cek poin tiap ~200 m. Setelah tamat, boleh lanjut mode tanpa akhir.</li>
         <li><kbd>SPASI</kbd> / <kbd>&#8593;</kbd> lompat. Tekan lagi di udara buat lompat ganda. Tahan lebih lama, lompat lebih tinggi.</li>
         <li><kbd>&#8595;</kbd> nunduk/meluncur di tanah. Di udara, turun lebih cepat.</li>
         <li><kbd>P</kbd> jeda, <kbd>R</kbd> ulang, <kbd>M</kbd> suara.</li>
@@ -147,6 +154,30 @@ body{font-family:var(--body);font-size:16px}
         <button class="btn" id="bPRetry">ULANG</button>
         <button class="btn ghost" id="bPFresh" hidden>DARI AWAL</button>
         <button class="btn ghost" id="bPMenu">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="ending" hidden>
+    <div class="panel ending">
+      <h2>TAMAT!</h2>
+      <p class="tag" style="margin:0">Ninja Sabar sampai di Kuil Kesabaran.</p>
+      <p class="rank" id="eRank">Sabar itu kunci.</p>
+      <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="stat"><span>Waktu</span><b id="eTime">0:00</b></div>
+        <div class="stat"><span>Mati</span><b id="eDeaths">0</b></div>
+        <div class="stat"><span>Skor</span><b id="eScore">0</b></div>
+      </div>
+      <p class="small" id="eRecord"></p>
+      <div class="row">
+        <button class="btn red big" id="bEndless">LANJUT TANPA AKHIR</button>
+        <button class="btn" id="bAgain">MAIN LAGI</button>
+        <button class="btn ghost" id="bEndMenu">MENU</button>
+      </div>
+      <div class="dailybox" id="eDaily" hidden style="margin:12px 0 0">
+        <b id="eDailyTitle">TANTANGAN HARIAN</b>
+        <textarea id="eShare" readonly rows="4" aria-label="Hasil tantangan harian"></textarea>
+        <button class="btn" id="bShare2">SALIN HASIL</button>
       </div>
     </div>
   </div>
@@ -225,10 +256,10 @@ class ScoreManager {
   load() {
     this.best = Store.get('ns_best', 0) | 0;
     this.deaths = Store.get('ns_deaths', 0) | 0;
-    this.muted = !!Store.get('ns_muted', false); this.music = Store.get('ns_music', true) !== false;
+    this.muted = !!Store.get('ns_muted', false); this.music = Store.get('ns_music', true) !== false; this.clear = Store.get('ns_clear', null);
     this.habits = Object.assign({ coinSeen: 0, coinTaken: 0, jumps: 0, earlyJumps: 0, slides: 0, signsPassed: 0, seen: {}, deathsBy: {} }, Store.get('ns_habits', {}));
   }
-  save() { Store.set('ns_best', this.best); Store.set('ns_deaths', this.deaths); Store.set('ns_muted', this.muted); Store.set('ns_music', this.music); Store.set('ns_habits', this.habits); }
+  save() { Store.set('ns_best', this.best); Store.set('ns_deaths', this.deaths); Store.set('ns_muted', this.muted); Store.set('ns_music', this.music); Store.set('ns_clear', this.clear); Store.set('ns_habits', this.habits); }
 }
 
 // ---------------- AudioEngine ----------------
@@ -679,9 +710,12 @@ const Daily = {
   save(st) { Store.set('ns_daily', st); },
   share(st, label = this.label()) {
     const icons = ['🌾', '🏮', '🏔️', '🌊']; let map = ''; for (let i = 0; i < 4; i++) map += st.best * 10 >= i * ZONE_LEN ? icons[i] : '⬛';
-    return 'Ninja Sabar · Harian ' + label + '\n🥷 Terjauh ' + st.best + ' m · 💀 Mati ' + st.deaths + 'x\n🗺️ ' + map + '  👹 Bos ' + st.bosses + '/4';
+    return 'Ninja Sabar · Harian ' + label + '\n🥷 Terjauh ' + st.best + ' m · 💀 Mati ' + st.deaths + 'x\n🗺️ ' + map + (st.done ? '⛩️' : '') + '  👹 Bos ' + st.bosses + '/4' + (st.done ? '\n✅ TAMAT' + (st.time ? ' dalam ' + fmtTime(st.time) : '') : '');
   }
 };
+
+function fmtTime(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function endingRank(d) { return d === 0 ? 'Ninja sejati. Nggak pernah mati?!' : d <= 5 ? 'Sabar dan terampil. Hormat!' : d <= 20 ? 'Sabar itu kunci. Dan lu pegang kuncinya.' : d <= 60 ? 'Sabarnya setengah mati. Literally.' : 'Sabar bro... akhirnya tamat juga.'; }
 
 // ---------------- Player ----------------
 class Player {
@@ -1477,6 +1511,37 @@ class Boss extends Ob {
   }
 }
 
+// ---------------- Goal: Kuil Kesabaran at the end of the fourth zone ----------------
+const FINISH_X = ZONE_LEN * 4; // 2000 m
+class Goal extends Ob {
+  constructor(w, x) { super(w, x); this.cause = 'goal'; }
+  /** The ninja brakes from here and comes to rest under the torii, with the temple in view. */
+  get stopX() { return this.x + 34; }
+  update(dt) { super.update(dt); if (this.st === 'idle' && this.p.x >= this.x - 150 && !this.w.dead) { this.set('reached'); this.w.finished = true; this.w.bonus += 1000; this.w.emit('finish', { x: this.x, stopX: this.stopX }); } }
+  touch() { return false; }
+  right() { return this.x + 240; }
+  draw(r) {
+    const x = this.x, f = (a, b, w, h, c) => r.px(x + a, b, w, h, c);
+    // stone steps and plaza
+    for (let i = 0; i < 4; i++) f(70 + i * 6, GY - 4 - i * 4, 120 - i * 12, 4, i % 2 ? '#a7adb8' : '#8a8f9a');
+    // temple
+    f(96, GY - 58, 64, 42, '#e9dfc4'); for (let i = 0; i <= 64; i += 12) f(96 + Math.min(i, 62), GY - 58, 2, 42, '#5a3a24');
+    f(116, GY - 40, 24, 24, '#3a2a20'); f(120, GY - 36, 16, 20, '#c8322a');
+    for (let k = 0; k < 14; k++) f(84 + k * 2 - 0, GY - 60 - k * 2, 88 - k * 4, 2, k % 3 ? '#2c3a44' : '#1d262e');
+    f(82, GY - 61, 92, 2, '#1d262e'); f(124, GY - 92, 8, 6, '#f2b632');
+    // sign
+    f(112, GY - 74, 32, 9, '#5a3a24'); f(113, GY - 73, 30, 7, '#f2b632'); r.label(x + 128, GY - 70, 'KUIL KESABARAN', '#3a2418', 2.4);
+    // big torii in front
+    f(10, GY - 70, 5, 70, '#c8322a'); f(55, GY - 70, 5, 70, '#c8322a'); f(10, GY - 70, 2, 70, '#e85a40'); f(55, GY - 70, 2, 70, '#e85a40');
+    f(2, GY - 62, 66, 4, '#c8322a'); f(-4, GY - 76, 78, 5, '#1a1423'); f(-6, GY - 78, 4, 3, '#1a1423'); f(72, GY - 78, 4, 3, '#1a1423'); f(0, GY - 71, 70, 4, '#c8322a'); f(32, GY - 71, 6, 9, '#1a1423');
+    // hanging banner
+    f(22, GY - 58, 26, 16, '#f4ead0'); f(22, GY - 58, 26, 2, '#d8342c'); r.label(x + 35, GY - 49, 'TAMAT', '#d8342c', 3.6);
+    // lanterns
+    for (const lx of [-14, 76]) { f(lx, GY - 20, 8, 20, '#8a8f9a'); f(lx - 2, GY - 24, 12, 4, '#5d6370'); f(lx + 2, GY - 16, 4, 4, '#ffe08a'); if (r.night > .3) r.glow(x + lx + 4, GY - 14, 14, 'rgba(255,200,90,'); }
+    if (this.st === 'idle' && this.d < 260 && Math.floor(this.t * 3) % 2) r.label(x + 35, GY - 92, 'HAMPIR SAMPAI!', '#ffe08a', 4);
+  }
+}
+
 // Checkpoint shrine: passing it saves the run (director state + position + coins).
 const CP_INTERVAL = 2000; // px = 200 m
 class Checkpoint extends Ob {
@@ -1531,6 +1596,7 @@ const TRAP_DEFS = {
   victory: { lead: () => 0, len: () => 44, build: (w, x) => [new Victory(w, x)] },
   delayed: { lead: () => 0, len: s => 16 + s * 1.25, build: (w, x) => [new Plate(w, x)] },
   checkpoint: { lead: () => 0, len: () => 24, build: (w, x) => [new Checkpoint(w, x)] },
+  goal: { special: true, lead: () => 0, len: () => 240, build: (w, x) => [new Goal(w, x)] },
   bridge: { lead: () => 10, len: s => Math.round(s * SINGLE_AIR + 18), build: (w, x, s) => [new Bridge(w, x, s)] },
   boss: { special: true, lead: () => 0, len: s => s * 1.08 * bossDuration('desa', s), build: (w, x, s, v) => [new Boss(w, x, v || 'desa')] },
   petasan: { lead: () => 10, len: () => 60, build: (w, x) => [new Petasan(w, x)] },
@@ -1554,12 +1620,12 @@ const INTRO_ORDER = ['kodok', 'jumpSpike', 'chicken', 'bridge', 'fakeCoin', 'exp
 class TrapDirector {
   constructor(world, seed, habits) {
     this.w = world; this.rng = mulberry32((seed ^ 0x9E3779B9) >>> 0); this.habits = JSON.parse(JSON.stringify(habits || { seen: {} })); // snapshot keeps a run deterministic
-    this.nextX = 420; this.history = []; this.chunks = []; this.unlocked = BASICS.slice(); this.introCount = 0; this.sinceIntro = 0; this.runCounts = {}; this.prev = null; this.nextCp = CP_INTERVAL; this.bossDone = {};
+    this.nextX = 420; this.history = []; this.chunks = []; this.unlocked = BASICS.slice(); this.introCount = 0; this.sinceIntro = 0; this.runCounts = {}; this.prev = null; this.nextCp = CP_INTERVAL; this.bossDone = {}; this.finishX = null; this.goalPlaced = false;
   }
   difficulty(x) { return clamp(x / 26000, 0, 1); }
   settle(s) { return s * 0.62; }
   minGap(prevType, nextType, s) { return (prevType ? this.settle(s) : 0) + TRAP_DEFS[nextType].lead(s) + s * 0.3 + 12; }
-  update() { let guard = 0; while (this.nextX < this.w.player.x + 600 && guard++ < 8) this.spawnChunk(); }
+  update() { let guard = 0; while (!this.goalPlaced && this.nextX < this.w.player.x + 600 && guard++ < 8) this.spawnChunk(); }
   /** Next trap to introduce in a zone: the zone's signature trap first, then the global order limited to the zone's pool. */
   nextIntro(zone) { const sig = ZONE_SIGNATURE[zone]; if (sig && !this.unlocked.includes(sig)) return sig; return INTRO_ORDER.find(t => !this.unlocked.includes(t) && ZONE_POOLS[zone].includes(t)) || null; }
   allowed(zone) { const pool = ZONE_POOLS[zone]; return this.unlocked.filter(t => BASICS.includes(t) || pool.includes(t)); }
@@ -1593,11 +1659,11 @@ class TrapDirector {
   }
   snapshot() {
     return { rng: this.rng.get(), nextX: this.nextX, nextCp: this.nextCp, history: this.history.slice(-6), unlocked: this.unlocked.slice(), introCount: this.introCount,
-      sinceIntro: this.sinceIntro, runCounts: Object.assign({}, this.runCounts), prev: this.prev, bossDone: Object.assign({}, this.bossDone) };
+      sinceIntro: this.sinceIntro, runCounts: Object.assign({}, this.runCounts), prev: this.prev, bossDone: Object.assign({}, this.bossDone), finishX: this.finishX, goalPlaced: this.goalPlaced };
   }
   restore(sn) {
     this.rng.set(sn.rng); this.nextX = sn.nextX; this.nextCp = sn.nextCp; this.history = sn.history.slice(); this.unlocked = sn.unlocked.slice(); this.introCount = sn.introCount || 0;
-    this.sinceIntro = sn.sinceIntro; this.runCounts = Object.assign({}, sn.runCounts); this.prev = sn.prev; this.bossDone = Object.assign({}, sn.bossDone || {}); this.chunks = [];
+    this.sinceIntro = sn.sinceIntro; this.runCounts = Object.assign({}, sn.runCounts); this.prev = sn.prev; this.bossDone = Object.assign({}, sn.bossDone || {}); this.finishX = sn.finishX == null ? null : sn.finishX; this.goalPlaced = !!sn.goalPlaced; this.chunks = [];
   }
   /** Largest lead among traps that could come next: allowed or about-to-be-introduced ones in this zone and the following one. */
   maxLead(s, x) {
@@ -1617,7 +1683,14 @@ class TrapDirector {
     this.chunks.push({ type: 'boss', x, end, s, variant: zone, gap: minGap + s * 0.3, minGap }); if (this.chunks.length > 40) this.chunks.shift();
     this.nextX = end + minGap + s * 0.3; this.prev = 'boss'; this.nextCp = Math.max(this.nextCp, this.nextX);
   }
+  spawnGoal(x) {
+    const g = new Goal(this.w, x); g.trapType = 'goal'; this.w.obstacles.push(g); this.goalPlaced = true; this.goal = g;
+    this.chunks.push({ type: 'goal', x, end: x + 240, s: Physics.speedAt(x) }); this.prev = 'goal';
+  }
+  /** After the goal: keep generating an endless course from just past the temple. */
+  continueEndless(fromX) { this.finishX = null; this.goalPlaced = false; this.nextX = Math.max(this.nextX, fromX); this.nextCp = Math.max(this.nextCp, fromX + 400); this.prev = null; }
   spawnChunk() {
+    if (this.finishX != null && this.bossDone[Math.floor(this.finishX / ZONE_LEN) - 1] && this.nextX >= this.finishX - 500) return this.spawnGoal(Math.max(this.nextX, this.finishX - 250));
     { // each zone ends with a boss, right after a checkpoint
       const z = Math.floor(this.nextX / ZONE_LEN), zone = BIOMES[z % BIOMES.length].key, s = Physics.speedAt(this.nextX);
       const zoneEnd = (z + 1) * ZONE_LEN, len = bossLen(zone, this.nextX);
@@ -1663,7 +1736,7 @@ class TrapDirector {
 class World {
   constructor(seed, opts = {}) {
     this.seed = seed >>> 0; this.opts = opts; this.headless = !!opts.headless; this.listener = opts.listener || null;
-    this.player = new Player(this); this.obstacles = []; this.holes = []; this.t = 0; this.coins = 0; this.dead = null; this.bonus = 0; this.bossesBeaten = 0; this.activeBoss = null; this.daily = null;
+    this.player = new Player(this); this.obstacles = []; this.holes = []; this.t = 0; this.coins = 0; this.dead = null; this.bonus = 0; this.bossesBeaten = 0; this.activeBoss = null; this.daily = null; this.finished = false;
     this.fixedSpeed = opts.speed || 0; this.speed = this.fixedSpeed || BASE_SPEED; this.invincible = false; this.curseT = 0; this.cursedInput = {};
     this.input = { jumpPressed: false, jumpHeld: false, down: false };
     this.habits = opts.habits || { seen: {} }; this.runHabits = { coinSeen: 0, coinTaken: 0, jumps: 0, earlyJumps: 0, slides: 0, signsPassed: 0, seen: {}, deathsBy: {} };
@@ -1795,6 +1868,7 @@ class InputManager {
   pressJump(src) {
     const e = this.e;
     if (e.state === 'play' && !e.paused) { e.world.input.jumpPressed = true; this.lastPress = performance.now(); }
+    else if (e.state === 'ending') return;
     else if (e.state === 'over' && src !== 'tap' && e.overT > 0.6) e.restart();
     else if (e.state === 'menu' && src === 'key') e.start();
   }
@@ -1851,25 +1925,26 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast'), rotate: $('rotate') };
+    this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), ending: $('ending'), hud: $('hud'), touch: $('touch'), toast: $('toast'), rotate: $('rotate') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
     click('bPause', () => engine.togglePause()); click('bResume', () => engine.togglePause());
     click('bPRetry', () => engine.restart()); click('bPMenu', () => engine.toMenu());
     click('bRetry', () => engine.restart()); click('bRetry2', () => engine.restart()); click('bMenu', () => engine.toMenu());
-    click('bFresh', () => engine.fresh()); click('bPFresh', () => engine.fresh()); click('bDaily', () => engine.startDaily());
+    click('bFresh', () => engine.fresh()); click('bPFresh', () => engine.fresh()); click('bDaily', () => engine.startDaily()); click('bEndless', () => engine.continueEndless()); click('bAgain', () => engine.fresh()); click('bEndMenu', () => engine.toMenu());
+    $('bShare2').addEventListener('click', ev => { ev.preventDefault(); this.copyShare('eShare'); });
     $('bShare').addEventListener('click', ev => { ev.preventDefault(); this.copyShare(); }); click('bContinue', () => engine.continueSaved());
     ['bRetry', 'bMute', 'bPause'].forEach(id => $(id).addEventListener('pointerdown', ev => ev.stopPropagation()));
     this.toastT = 0; this.last = {};
   }
   show(name) {
-    for (const k of ['menu', 'how', 'pause', 'over']) this.el[k].hidden = k !== name;
+    for (const k of ['menu', 'how', 'pause', 'over', 'ending']) this.el[k].hidden = k !== name;
     const playing = name === null || name === 'pause' || name === 'over';
     this.el.hud.hidden = !playing && name !== null; if (name === null) this.el.hud.hidden = false;
     if (name === 'menu' || name === 'how') this.el.hud.hidden = true;
     this.updateTouch(); this.refreshStats();
-    const focusMap = { menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
+    const focusMap = { menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack', ending: 'bEndless' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play'; this.el.touch.classList.toggle('on', on); this.el.rotate.hidden = !(on && innerHeight > innerWidth); }
@@ -1878,12 +1953,20 @@ class UIManager {
     this.$('bSound').textContent = 'SUARA: ' + (sm.muted ? 'OFF' : 'ON'); this.$('bMusic').textContent = 'MUSIK: ' + (sm.music ? 'ON' : 'OFF'); this.$('bMute').innerHTML = sm.muted ? '&times;' : '&#9834;';
     this.$('hBest').textContent = sm.best; this.$('hDeaths').textContent = sm.deaths;
     const saved = this.e.savedCheckpoint(); this.$('bContinue').hidden = !saved; if (saved) this.$('bContinue').textContent = 'LANJUT ' + Math.floor(saved.x / 10) + ' m';
+    const cl = sm.clear; this.$('mClear').hidden = !cl || !cl.count; if (cl && cl.count) this.$('mClear').textContent = '⛩ Tamat ' + cl.count + 'x · rekor: ' + cl.bestDeaths + ' mati · ' + fmtTime(cl.bestTime);
     const ds = Daily.stats(); this.$('bDaily').textContent = 'HARIAN ' + Daily.label();
     this.$('mDaily').textContent = ds.runs ? 'Hari ini: terjauh ' + ds.best + ' m · mati ' + ds.deaths + 'x · bos ' + ds.bosses + '/4' : 'Tantangan harian: lintasan sama untuk semua orang';
     this.$('hMode').hidden = !(this.e.world && this.e.world.daily);
     const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
   }
   hud(score) { if (this.last.score !== score) { this.last.score = score; this.$('hScore').textContent = score; } }
+  progress(w) { const on = !!(w && w.director && w.director.finishX != null && !w.finished); if (on !== this.last.prog) { this.last.prog = on; this.$('hProg').hidden = !on; } if (on) { const pct = Math.min(100, w.player.x / w.director.finishX * 100); const q = Math.round(pct * 2) / 2; if (q !== this.last.pct) { this.last.pct = q; this.$('hProgFill').style.width = q + '%'; } } }
+  ending(info) {
+    this.$('eTime').textContent = fmtTime(info.time); this.$('eDeaths').textContent = info.deaths; this.$('eScore').textContent = info.score; this.$('eRank').textContent = endingRank(info.deaths);
+    this.$('eRecord').textContent = info.record ? 'REKOR TAMAT BARU!' : 'Rekor: ' + info.clear.bestDeaths + ' mati · ' + fmtTime(info.clear.bestTime);
+    this.$('eDaily').hidden = !info.daily; if (info.daily) { this.$('eDailyTitle').textContent = 'TANTANGAN HARIAN ' + Daily.label(); this.$('eShare').value = Daily.share(info.daily); }
+    this.show('ending');
+  }
   toast(text, t = 1.4) { this.el.toast.textContent = text; this.el.toast.hidden = false; this.toastT = t; }
   tick(dt) { if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.hidden = true; } }
   gameOver(info) {
@@ -1894,8 +1977,8 @@ class UIManager {
     this.$('oDaily').hidden = !info.daily; if (info.daily) { this.$('oDailyTitle').textContent = 'TANTANGAN HARIAN ' + Daily.label(); this.$('oShare').value = Daily.share(info.daily); }
     this.show('over');
   }
-  copyShare() {
-    const ta = this.$('oShare'), text = ta.value, fallback = () => { try { ta.focus(); ta.select(); } catch (e) {} this.toast('Pilih teks lalu salin', 1.6); };
+  copyShare(id = 'oShare') {
+    const ta = this.$(id), text = ta.value, fallback = () => { try { ta.focus(); ta.select(); } catch (e) {} this.toast('Pilih teks lalu salin', 1.6); };
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => this.toast('HASIL DISALIN!', 1.4), fallback); else fallback(); } catch (e) { fallback(); }
   }
 }
@@ -2072,6 +2155,18 @@ const SelfTest = {
       const txt = Daily.share({ best: 812, deaths: 14, bosses: 1 }, '29/11');
       const ok = sameSeed && engineSame && sig(Daily.seed(k1), { seen: {} }) !== sig(Daily.seed(k2), { seen: {} }) && /812 m/.test(txt) && /14x/.test(txt) && /🌾🏮⬛⬛/.test(txt);
       add('Tantangan harian', ok, 'seed per tanggal ' + (sameSeed ? 'stabil' : 'RUSAK') + '; lintasan harian ' + (engineSame ? 'sama untuk semua (kebiasaan diabaikan)' : 'BEDA') + '; teks: ' + txt.replace(/\n/g, ' / ')); }
+    // 7k. the journey ends at the temple after four bosses; endless mode continues afterwards
+    { const rows = []; let ok = true;
+      for (const seed of [3, 9, 27]) {
+        const w = new World(seed, { headless: true }); w.director.finishX = FINISH_X; w.invincible = true; let fin = false; w.listener = t => { if (t === 'finish') fin = true; };
+        let g = 0; while (!fin && g++ < 200000) w.step(STEP);
+        const goal = w.director.goal, after = w.obstacles.filter(o => o.x > (goal ? goal.x + 240 : 0)).length;
+        const okRun = fin && goal && Math.abs(goal.x - FINISH_X) < 600 && w.bossesBeaten === 4 && after === 0 && w.bonus >= 1000 + 800;
+        w.director.continueEndless(w.player.x + 300); for (let k = 0; k < 1200; k++) w.step(STEP); const more = w.director.chunks.filter(c => c.x > goal.x + 240).length;
+        if (!okRun || more === 0) ok = false; rows.push('seed ' + seed + ': kuil @' + (goal ? Math.round(goal.x / 10) : '—') + ' m, bos ' + w.bossesBeaten + '/4, lanjut tanpa akhir +' + more + ' chunk'); }
+      const txt = Daily.share({ best: 2000, deaths: 9, bosses: 4, done: true, time: 312 }, '10/12');
+      ok = ok && /✅ TAMAT dalam 5:12/.test(txt) && /🌾🏮🏔️🌊⛩️/.test(txt);
+      add('Tamat di Kuil Kesabaran', ok, rows.join('; ') + '; teks harian: ' + txt.split('\n').slice(-1)[0]); }
     // 7e. checkpoint: resuming rebuilds the exact same course after the shrine
     { const w = new World(21, { headless: true }); w.invincible = true; let guard = 0; while (!w.checkpoint && guard++ < 40000) w.step(STEP);
       const cp = w.checkpoint; let same = false, detail = 'cek poin tidak tercapai';
@@ -2158,16 +2253,19 @@ class GameEngine {
     this.world = new World(seed, { habits: this.scores.habits, listener: (t, d) => this.onEvent(t, d) });
     this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - PLAYER_SX; this.zoneIdx = 0; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
-  start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
+  start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.world.director.finishX = FINISH_X; this.newJourney(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TUJUAN: KUIL KESABARAN · 2000 m', 1.8); }
+  /** A journey spans one attempt from 0 m to the temple, including checkpoint retries. */
+  newJourney() { this.journey = { seed: this.world.seed, deaths: 0, time: 0 }; Store.set('ns_journey', this.journey); }
+  loadJourney(seed) { const j = this.journey && this.journey.seed === seed ? this.journey : Store.get('ns_journey', null); this.journey = j && j.seed === seed ? j : { seed, deaths: 0, time: 0 }; }
   fresh() { if (this.world && this.world.daily) this.startDaily(); else this.start(); }
   /** Daily challenge: seed from today's date and neutral habits, so everyone gets the same course. */
   startDaily() {
-    this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key;
+    this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key; w.director.finishX = FINISH_X;
     const st = Daily.stats(); st.runs++; Daily.save(st);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.zoneIdx = 0; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
-    this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
+    this.newJourney(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
   }
-  restart() { const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.start(); }
+  restart() { if (this.state === 'ending') return; const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.start(); }
   savedCheckpoint() { const cp = Store.get('ns_cp', null); return cp && cp.dir && typeof cp.x === 'number' ? cp : null; }
   continueSaved() { const cp = this.savedCheckpoint(); if (cp) this.resume(cp); else this.start(); }
   /** Rebuild the run from a checkpoint: same seed, director state restored, so the course after it is identical. */
@@ -2175,9 +2273,23 @@ class GameEngine {
     this.audio.unlock();
     const w = new World(cp.seed, { habits: cp.habits, listener: (t, d) => this.onEvent(t, d) }); w.director.restore(cp.dir);
     w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.bonus = cp.bonus || 0; w.bossesBeaten = cp.bosses || 0; w.daily = cp.daily || null; w.checkpoint = cp;
-    const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine);
+    const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine); this.loadJourney(cp.seed);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
+  }
+  /** Reached the temple: count the clear, then slow down for the ending scene. */
+  onFinish() {
+    const w = this.world, sm = this.scores, j = this.journey || { deaths: 0, time: 0 }; this.state = 'ending'; this.endT = 0; this.endShown = false; this.endSpeed = w.speed; this.stopX = w.director && w.director.goal ? w.director.goal.stopX : w.player.x + 120;
+    const prev = sm.clear; const record = !prev || j.deaths < prev.bestDeaths || (j.deaths === prev.bestDeaths && j.time < prev.bestTime);
+    sm.clear = { count: (prev ? prev.count : 0) + 1, bestDeaths: prev ? Math.min(prev.bestDeaths, j.deaths) : j.deaths, bestTime: prev ? Math.min(prev.bestTime, j.time) : j.time };
+    if (w.score > sm.best) sm.best = w.score; sm.save();
+    let daily = null; if (w.daily) { daily = Daily.stats(); daily.done = true; daily.time = daily.time ? Math.min(daily.time, j.time) : j.time; daily.best = Math.max(daily.best, Math.floor(w.player.x / 10)); daily.bosses = Math.max(daily.bosses, w.bossesBeaten); Daily.save(daily); }
+    this.endInfo = { time: j.time, deaths: j.deaths, score: w.score, record, clear: sm.clear, daily };
+    if (!w.daily) Store.set('ns_cp', null); this.audio.play('best'); this.audio.play('zone'); this.ui.toast('TAMAT!', 2.5); this.ui.refreshStats();
+  }
+  continueEndless() {
+    const w = this.world; if (!w || !w.finished) return; w.fixedSpeed = 0; w.director.continueEndless(w.player.x + 300); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.acc = 0;
+    this.ui.toast('MODE TANPA AKHIR!', 1.8);
   }
   toMenu() { this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
@@ -2213,6 +2325,7 @@ class GameEngine {
       case 'boing': A.play('bounce'); break;
       case 'bossIn': A.play('bossIn'); this.shake = Math.max(this.shake, 4); this.ui.toast('BOS: ' + d.name + '!', 2); break;
       case 'bossAtk': A.play('throw'); break;
+      case 'finish': this.onFinish(); break;
       case 'bossDown': A.play('best'); this.ui.toast(d.name + ' KABUR! +200', 2); this.floatText(d.x, GY - 50, '+200', '#ffe08a');
         for (let i = 0; i < 30; i++) P.spawn({ x: d.x, y: GY - 30, vx: (Math.random() - .5) * 160, vy: -60 - Math.random() * 100, life: 1.2, col: pick(Math.random, ['#f2b632', '#d8342c', '#5fbf6a', '#9fd6ff', '#ffffff']), size: 1, kind: 'leaf', g: 140, spin: Math.random() * 6 }); break;
       case 'pop': A.play('pop'); this.shake = Math.max(this.shake, 1.5); for (let i = 0; i < 6; i++) P.spawn({ x: d.x, y: d.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.4, col: pick(Math.random, ['#ffe08a', '#d8342c', '#ffffff']), size: 1, g: 300 }); break;
@@ -2231,7 +2344,7 @@ class GameEngine {
     const w = this.world, sm = this.scores, score = w.score, distM = Math.floor(w.player.x / 10);
     this.state = 'dying'; this.dieT = 0; this.hitstop = silent ? 0 : 0.11; this.shake = 5; this.deathAnim = { type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
     if (!silent) { this.audio.play(d.anim === 'burnt' ? 'explode' : 'hit'); this.audio.play('death'); }
-    sm.deaths++; const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
+    sm.deaths++; if (this.journey) { this.journey.deaths++; Store.set('ns_journey', this.journey); } const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
     // persist habits learned this run (Trap Director reads them next run)
     const H = sm.habits, RH = w.runHabits; for (const k of ['coinSeen', 'coinTaken', 'jumps', 'earlyJumps', 'slides', 'signsPassed']) H[k] = Math.min(5000, (H[k] || 0) + (RH[k] || 0));
     for (const k in RH.seen) H.seen[k] = (H.seen[k] || 0) + RH.seen[k]; H.deathsBy[d.cause] = (H.deathsBy[d.cause] || 0) + 1; sm.save();
@@ -2252,6 +2365,8 @@ class GameEngine {
       this.input.feed(w); this.acc += dt; let n = 0;
       while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - PLAYER_SX; this.acc -= STEP; n++; if (w.dead) { this.acc = 0; break; } }
       this.particles.update(dt);
+      if (this.journey && !w.finished) this.journey.time += dt;
+      this.ui.progress(w);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
       this.ui.hud(w.score);
       const cursed = w.curseT > 0; if (cursed !== this.cursedUi) { this.cursedUi = cursed; document.getElementById('tJump').classList.toggle('cursed', cursed); document.getElementById('tSlide').classList.toggle('cursed', cursed); }
@@ -2260,7 +2375,16 @@ class GameEngine {
       else { this.dieT += dt; const sdt = dt * (this.dieT < 0.5 ? 0.35 : 1); this.updateDeathAnim(sdt); this.particles.update(sdt); }
       if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; this.ui.gameOver(this.overInfo); }
     } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); this.drawReplay(dt); }
-    this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
+    else if (this.state === 'ending') {
+      // the ninja slows to a stop in front of the temple while fireworks go off
+      this.endT += dt; w.fixedSpeed = clamp((this.stopX - w.player.x) * 2.2, 0.5, this.endSpeed); w.input.jumpPressed = false; w.input.jumpHeld = false; w.input.down = false; w.input.downTap = false;
+      this.acc += dt; while (this.acc >= STEP) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - PLAYER_SX; this.acc -= STEP; }
+      this.particles.update(dt); this.ui.hud(w.score); this.ui.progress(w);
+      if (Math.random() < dt * 3) { const fx = 30 + Math.random() * (this.LW - 60), fy = 20 + Math.random() * 60, col = pick(Math.random, ['#ff5a6a', '#ffe08a', '#7fd8ff', '#9ef59e', '#f7a0ff']); this.audio.play('firework');
+        for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, v = 30 + Math.random() * 16; this.particles.spawn({ screen: true, x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 25, life: 1.4, col: i % 4 ? col : '#ffffff', size: 1, fade: true }); } }
+      if (!this.endShown && this.endT > 2.8) { this.endShown = true; this.ui.ending(this.endInfo); }
+    }
+    this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu' || this.state === 'ending';
     { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.toast('ZONA ' + (z + 1) + ': ' + BIOMES[z % BIOMES.length].name, 2.4); this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
     this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1);
@@ -2315,7 +2439,7 @@ class GameEngine {
     for (let i = 0; i < 5; i++) { const cx = ((i * 211 - cam * 0.06 - tt * 3) % (W + 80) + W + 80) % (W + 80) - 40, cy = 18 + (i * 37) % 60; drawBgCloud(c, cx, cy, nightAmt); }
     // parallax strips
     const L = PixelRenderer.layers, strip = (img, f, y = 0) => { const off = ((cam * f) % SW + SW) % SW; for (let x = -off; x < W; x += SW) c.drawImage(img, Math.round(x), y); };
-    const bz = biomeAt(cam + PLAYER_SX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
+    const fin = w.director && w.director.finishX != null ? w.director.finishX : null, bz = biomeAt(fin != null ? Math.min(cam + PLAYER_SX, fin - ZONE_BLEND - 1) : cam + PLAYER_SX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
     const layer = (key, f) => { if (B0[key]) strip(B0[key], f); if (bz.blend > 0 && B1[key]) { c.globalAlpha = bz.blend; strip(B1[key], f); c.globalAlpha = 1; } };
     strip(L.far, 0.08); layer('hills', 0.18); layer('mid', 0.32); layer('front', 0.55);
     const tn = TINT[ph.a], tn2 = TINT[ph.b], ta = lerp(tn[0], tn2[0], ph.t); if (ta > 0.01) { c.globalAlpha = ta; c.fillStyle = ph.t < 0.5 ? tn[1] : tn2[1]; c.fillRect(0, 0, W, GY); c.globalAlpha = 1; }
