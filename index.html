@@ -128,6 +128,89 @@ body{font-family:var(--body);font-size:16px}
 }
 @media (pointer:coarse){#menu .panel > .small:last-child{display:none}}
 @media (prefers-reduced-motion: reduce){.over .newbest{animation:none}}
+/* Dojo */
+#bDojo{display:flex;align-items:center;justify-content:center;width:100%;padding:8px 12px;color:var(--paper);font:11px var(--pixel);background:#342942;border:2px solid #866653;cursor:pointer;margin:10px auto}
+#bDojo:hover,#bDojo:focus-visible{border-color:var(--gold)}
+#bDojo canvas{width:36px;height:32px;margin-right:10px;image-rendering:pixelated}
+#bDojo span{color:var(--gold);margin-left:auto;line-height:1.7;font-size:10px}
+#oEarnings{color:#ffde84;font:14px/1.45 var(--body);margin:8px auto 12px;max-width:410px}
+.dojoPanel{width:540px;display:flex;flex-direction:column;text-align:left;overflow:hidden;min-height:0;padding:18px}
+.dojoHead,.showcase,.dojoTabs,.goalTop{display:flex;align-items:center;justify-content:space-between}
+.dojoHead h2{font:16px var(--pixel);margin:0 0 7px;color:var(--gold)}
+#dojoRank{font:14px var(--body)}
+#bDojoBack,.wear .btn{padding:12px 10px;font-size:10px}
+.dojoMeter,.goalMeter{height:7px;background:#120f1b;margin:10px 0 14px;overflow:hidden}
+.dojoMeter div,.goalMeter div{height:100%;background:var(--gold)}
+.dojoTabs{border-bottom:2px solid #69617e}
+.dojoTabs button{flex:1;min-height:41px;background:#181326;color:var(--muted);border:0;font:11px var(--pixel);cursor:pointer}
+.dojoTabs [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.dojoContent{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:12px 1px 0}
+.showcase{background:#171327;padding:10px;border:2px solid #4e4365}
+#skinArt{width:48%;height:auto;image-rendering:pixelated}
+.wear{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;padding:5px 4px 6px 14px}
+.wear strong{font:15px var(--pixel)}
+.wear span{color:#e4d8ff;font-size:14px;line-height:1.3;margin:8px 0 12px}
+.wear .btn:disabled{background:#4c4160;color:#e1d9ef;cursor:default;box-shadow:none}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.rack button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:#1a1526;color:var(--paper);border:2px solid #4a405d;cursor:pointer;font:14px var(--body)}
+.rack button[aria-pressed=true]{border-color:var(--gold);background:#3a2f40}
+.rack canvas{width:50px;height:44px;image-rendering:pixelated}
+.rack small{font-size:12px;color:#ffda79}
+.rack button:focus-visible,.dojoTabs button:focus-visible{outline:2px dashed white;outline-offset:-4px}
+.goal{padding:12px;background:#191524;border-left:3px solid #635575;margin-bottom:8px;font-size:14px;line-height:1.5}
+.goalTop{flex-wrap:wrap;font-weight:bold;color:var(--gold);font-size:16px}
+.goalTop span{font-size:13px;color:var(--paper)}
+.goalMeter{height:5px;margin:6px 0}
+.goal.done{border-color:#8bd884}
+.goal.done .goalMeter div{background:#8bd884}
+.goal.done .goalTop{color:#8bd884}
+.dNote,#dojoMessage{font:13px/1.45 var(--body);color:#cabede;margin:8px 2px 0;text-align:center}
+#dojoMessage{color:#ffdd86}
+#dojoMessage:empty{display:none}
+@media(max-width:480px){
+ .dojoPanel{padding:12px 10px}
+ .dojoHead h2{font-size:13px}
+ #dojoRank{font-size:12px}
+ #bDojoBack,.wear .btn,.dojoTabs button{font-size:9px}
+ .wear strong{font-size:12px}
+ .wear span{font-size:12px}
+ .showcase{padding:5px}
+ .wear{padding-left:10px}
+ .rack button{font-size:13px}
+ #bDojo{padding:6px;font-size:10px}
+ #bDojo span{font-size:8px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .dojoPanel{width:700px;padding:9px 14px}
+ .dojoHead h2{display:inline;font-size:12px;margin-right:12px}
+ .dojoMeter{margin:6px 0;height:5px}
+ .dojoTabs button{min-height:32px;font-size:10px}
+ .dojoContent{padding-top:8px}
+ #dShop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .rack{margin-top:0;gap:4px}
+ .rack button{font-size:12px;padding:3px}
+ .rack canvas{width:34px;height:30px}
+ .showcase{padding:4px}
+ .wear strong{font-size:11px}
+ .wear span{font-size:12px}
+ #bWear{font-size:9px}
+ #bDojo{margin:6px auto;padding:3px 10px}
+ #menu .panel{display:grid;grid-template-columns:1fr 1fr;width:680px;max-width:100%;align-items:center;column-gap:16px}
+ #menu .logo,#menu .tag,#menu .row:nth-child(3),#menu .row:nth-child(4),#mDaily{grid-column:1}
+ #bDojo{grid-column:2;grid-row:1/3}
+ #menu .stats{grid-column:2;grid-row:3}
+ #menu .row:nth-last-child(2){grid-column:2;grid-row:4/6}
+ #menu .row:nth-last-child(2) .btn{font-size:9px;padding:12px 8px}
+ #menu .panel > .small:last-child{display:none}
+ #menu .logo .l1,#menu .logo .l2{font-size:21px}
+ #menu .btn.big{font-size:10px;padding:12px 9px}
+}
+#bWear{max-width:100%;line-height:1.4;letter-spacing:0}
+@media(max-width:365px), (orientation:landscape) and (max-height:500px){
+ #bWear{font-size:8px;padding:11px 6px}
+ .wear{padding-left:8px}
+}
+
 </style>
 
 </head>
@@ -161,6 +244,7 @@ body{font-family:var(--body);font-size:16px}
       <div class="row"><button class="btn red big" id="bStart">MULAI</button><button class="btn big" id="bContinue" hidden>LANJUT</button></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="bDaily">HARIAN</button></div>
       <p class="small" id="mDaily" style="margin-top:6px">Tantangan harian: lintasan sama untuk semua orang</p>
+      <button id="bDojo" aria-label="Buka Dojo Ninja"><canvas id="miniSkin" width="24" height="21"></canvas>DOJO<span id="mRank"></span></button>
       <div class="stats">
         <div class="stat"><span>Skor Terbaik</span><b id="mBest">0</b></div>
         <div class="stat"><span>Total Mati</span><b id="mDeaths">0</b></div>
@@ -173,6 +257,33 @@ body{font-family:var(--body);font-size:16px}
       <p class="small">Spasi / &#8593; lompat &middot; &#8595; nunduk &middot; P jeda &middot; R ulang</p>
     </div>
   </div>
+
+  <div class="layer" id="dojo" hidden>
+    <section class="panel dojoPanel" aria-label="Dojo ninja">
+      <header class="dojoHead">
+        <div><h2>DOJO NINJA</h2><span id="dojoRank"></span></div>
+        <button class="btn ghost" id="bDojoBack">KEMBALI</button>
+      </header>
+      <div class="dojoMeter"><div id="dojoXP"></div></div>
+      <nav class="dojoTabs" aria-label="Kategori dojo">
+        <button id="bShop">SKIN</button><button id="bMission">MISI</button><button id="bBadge">PRESTASI</button>
+      </nav>
+      <div class="dojoContent">
+        <div id="dShop">
+          <div class="showcase">
+            <canvas width="144" height="84" id="skinArt" aria-label="Pratinjau skin"></canvas>
+            <div class="wear"><strong id="skinName"></strong><span id="skinInfo"></span>
+              <button class="btn red" id="bWear"></button></div>
+          </div>
+          <div class="rack" id="skinRack"></div>
+        </div>
+        <div id="dGoals" hidden></div>
+        <p class="dNote" id="dojoNote"></p>
+      </div>
+      <div id="dojoMessage" role="status"></div>
+    </section>
+  </div>
+
 
   <div class="layer" id="how" hidden>
     <div class="panel howto">
@@ -187,6 +298,8 @@ body{font-family:var(--body);font-size:16px}
       <ul>
         <li>Duri bisa lompat. Koin bisa meledak. Papan bisa bohong.</li>
         <li>Setiap jebakan punya cara lolos. Mati itu belajar.</li>
+        <li>Buka Dojo untuk membeli skin, melihat misi dan prestasi. Tiap 100 XP menaikkan level.</li>
+        <li>5 m baru memberi 1 XP, tiap 100 m memberi 2 koin. Koin lintasan memberi 1 koin dan 3 XP, bos memberi 10 koin dan 50 XP. Mengulang dari cek poin tidak menggandakan hadiah.</li>
         <li>Jebakan makin pintar membaca kebiasaanmu.</li>
       </ul>
       <div class="row"><button class="btn" id="bHowBack">SIAP</button></div>
@@ -223,6 +336,7 @@ body{font-family:var(--body);font-size:16px}
         <button class="btn" id="bFresh" hidden>DARI AWAL</button>
         <button class="btn ghost" id="bMenu">MENU</button>
       </div>
+      <div id="oEarnings"></div>
       <p class="small" id="oHint">R atau Spasi buat langsung ulang</p>
       <div class="dailybox" style="margin:12px 0 0" id="oDaily" hidden>
         <b id="oDailyTitle">TANTANGAN HARIAN</b>
@@ -267,12 +381,18 @@ function pick(rng, arr) { return arr[Math.floor(rng() * arr.length) % arr.length
 
 // ---------------- Storage / ScoreManager ----------------
 const Store = (() => {
-  const mem = {}; let ok = false;
+  const mem = {}, unsaved = new Set(); let ok = false;
   try { const k = '__ns_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); ok = true; } catch (e) { ok = false; }
   return {
     get persistent() { return ok; },
-    get(k, d) { try { if (ok) { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } } catch (e) {} return k in mem ? mem[k] : d; },
-    set(k, v) { mem[k] = v; try { if (ok) localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    persisted(k) { return ok && !unsaved.has(k); },
+    get(k, d) { try { if (this.persisted(k)) { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } } catch (e) {} return k in mem ? mem[k] : d; },
+    set(k, v) {
+      mem[k] = v;
+      if (!ok) return;
+      try { localStorage.setItem(k, JSON.stringify(v)); unsaved.delete(k); }
+      catch (e) { unsaved.add(k); }
+    }
   };
 })();
 
@@ -745,6 +865,145 @@ const Daily = {
     return 'Ninja Sabar · Harian ' + label + '\n🥷 Terjauh ' + st.best + ' m · 💀 Mati ' + st.deaths + 'x\n🗺️ ' + map + '  👹 Bos ' + this.bossText(st.bosses);
   }
 };
+
+// Dojo: purchases, milestones and daily rewards share a single local save.
+const SKINS = [
+  { id:'sumi', name:'Sumi', price:0, pal:PAL },
+  { id:'bambu', name:'Bambu', price:15, pal:{...PAL,b:'#20644a',B:'#5fb976',r:'#f9d357',R:'#aa622a'} },
+  { id:'sakura', name:'Sakura', price:35, pal:{...PAL,b:'#922e59',B:'#ff7ca7',r:'#ffdded',R:'#de79a5'} },
+  { id:'salju', name:'Salju', price:60, pal:{...PAL,b:'#b4daec',B:'#ffffff',r:'#2791e2',R:'#265093'} },
+  { id:'bara', name:'Bara', price:100, pal:{...PAL,b:'#993025',B:'#ff6944',r:'#ffbe30',R:'#db5017'} },
+  { id:'raiden', name:'Raiden', price:150, pal:{...PAL,b:'#50318b',B:'#b689ff',r:'#6dfff0',R:'#2595bd'} }
+];
+const BADGES = [
+  ['first','Lari perdana','Tempuh total 100 m','meters',100,5,15],
+  ['pouch','Pundi emas','Ambil 10 koin di lintasan','picked',10,10,20],
+  ['hunter','Penakluk','Kalahkan satu bos','bosses',1,15,30],
+  ['traveler','Petualang','Capai 1.000 m dalam satu lintasan','best',1000,20,40],
+  ['master','Empat penjaga','Kalahkan 4 bos dalam satu lintasan','streak',4,40,80],
+  ['marathon','Pelari tangguh','Tempuh total 10.000 m','meters',10000,50,100]
+];
+function missions(date) {
+  const n = Daily.seed(date), dist = [150,200,250][n % 3], loot = [3,4,5][(n >>> 8) % 3];
+  return [
+    ['steps','Pemanasan','Tempuh total ' + dist + ' m','meters',dist,5,20],
+    ['loot','Pemburu koin','Ambil ' + loot + ' koin di lintasan','picked',loot,10,25],
+    n & 8 ? ['duel','Duel ninja','Kalahkan satu bos','bosses',1,20,40]
+          : ['daily','Uji nyali','Tempuh 250 m di mode Harian','daily',250,20,40]
+  ];
+}
+const DOJO_KEY = 'ns_dojo_v1';
+const countOf = v => Number.isSafeInteger(v) && v >= 0 ? v : 0;
+function newDay(date) { return { date, meters:0, picked:0, bosses:0, daily:0, done:[] }; }
+function readProfile(raw, date) {
+  const p = raw || {}, data = {};
+  for (const k of ['gold','xp','meters','picked','bosses','best','streak']) data[k] = countOf(p[k]);
+  data.owned = SKINS.filter(s => !s.price || (Array.isArray(p.owned) && p.owned.includes(s.id))).map(s => s.id);
+  data.skin = data.owned.includes(p.skin) ? p.skin : 'sumi';
+  data.done = BADGES.filter(([id]) => Array.isArray(p.done) && p.done.includes(id)).map(([id]) => id);
+  data.day = newDay(date);
+  if (p.day && p.day.date === date) {
+    for (const k of ['meters','picked','bosses','daily']) data.day[k] = countOf(p.day[k]);
+    if (Array.isArray(p.day.done)) data.day.done = missions(date).map(m => m[0]).filter(id => p.day.done.includes(id));
+  }
+  for (const slot of ['normal','challenge']) {
+    const s = p[slot];
+    if (s && typeof s.id === 'string') data[slot] = {id:s.id, far:countOf(s.far), wins:countOf(s.wins),
+      coins:Array.isArray(s.coins) ? s.coins.filter(Number.isSafeInteger) : []};
+  }
+  return data;
+}
+class Dojo {
+  constructor(store = Store, today = () => Daily.key()) {
+    this.store = store; this.today = today;
+    this.p = readProfile(store.get(DOJO_KEY, null), today());
+    this.last = null;
+  }
+  save() { this.store.set(DOJO_KEY, this.p); }
+  rollover() {
+    if (this.p.day.date === this.today()) return;
+    this.p.day = newDay(this.today()); this.save();
+  }
+  get level() { return 1 + Math.floor(this.p.xp / 100); }
+  get skin() { return SKINS.find(s => s.id === this.p.skin); }
+  equip(id) {
+    const skin = SKINS.find(s => s.id === id), p = this.p;
+    if (!skin) return false;
+    if (!p.owned.includes(id)) {
+      if (p.gold < skin.price) return false;
+      p.gold -= skin.price; p.owned.push(id);
+    }
+    p.skin = id; this.save(); return true;
+  }
+  begin(w, resume = false) {
+    this.rollover();
+    const slot = w.daily ? 'challenge' : 'normal', id = w.daily || String(w.seed);
+    const p = this.p;
+    // A regular new run replaces its old checkpoint. Daily restarts keep the same course.
+    if ((!resume && !w.daily) || !p[slot] || p[slot].id !== id) {
+      p[slot] = {id, far:resume ? Math.floor(w.checkpoint.x / 10) : 0, wins:w.bossesBeaten, coins:[]};
+    }
+    this.track = p[slot]; this.world = w;
+    this.last = { gold:0, xp:0, badges:[], missions:[], from:this.level };
+    this.next = Math.floor(w.player.x / 10) + 25;
+    this.save();
+  }
+  record(w, event = '', x = 0) {
+    if (w !== this.world || w.invincible || w.practice) return;
+    const p = this.p, t = this.track, m = Math.floor(w.player.x / 10);
+    if (!event && m < this.next) return;
+    this.next = m + 25;
+    this.rollover();
+    const day = p.day, delta = Math.max(0, m - t.far);
+    const wins = Math.max(0, w.bossesBeaten - t.wins);
+    // World X is deterministic across checkpoint restores, even if a missed coin is picked up later.
+    const key = Math.round(x * 100);
+    const pick = event === 'coin' && !t.coins.includes(key) ? 1 : 0;
+    if (!delta && !wins && !pick) return;
+    const grant = (gold, xp) => {
+      p.gold += gold; p.xp += xp;
+      this.last.gold += gold; this.last.xp += xp;
+    };
+    const milestones = step => Math.floor((t.far + delta) / step) - Math.floor(t.far / step);
+    grant(pick + wins * 10 + milestones(100) * 2, milestones(5) + pick * 3 + wins * 50);
+    t.far += delta; t.wins += wins;
+    if (pick) t.coins.push(key);
+    for (const stats of [p, day]) { stats.meters += delta; stats.picked += pick; stats.bosses += wins; }
+    if (w.daily === day.date) day.daily += delta;
+    p.best = Math.max(p.best, t.far); p.streak = Math.max(p.streak, t.wins);
+    const unlock = (list, stats, news) => {
+      for (const [id, name, , key, goal, gold, xp] of list) {
+        if (stats[key] < goal || stats.done.includes(id)) continue;
+        stats.done.push(id); news.push(name); grant(gold, xp);
+      }
+    };
+    unlock(BADGES, p, this.last.badges); unlock(missions(day.date), day, this.last.missions);
+    this.save();
+  }
+  summary() {
+    if (!this.last) return '';
+    const {gold,xp,badges,missions,from} = this.last;
+    const parts = ['+' + gold + ' koin', '+' + xp + ' XP'];
+    if (this.level > from) parts.push('Naik ke Lv. ' + this.level);
+    if (badges.length) parts.push('Prestasi ' + badges.join(', '));
+    if (missions.length) parts.push('Misi selesai ' + missions.join(', '));
+    return parts.join(' · ');
+  }
+}
+// The purple decoy keeps its own palette. Equipment changes artwork only.
+const outfits = new Map();
+function outfit(skin) {
+  if (skin.id === 'sumi') return PixelRenderer.sprites;
+  if (outfits.has(skin.id)) return outfits.get(skin.id);
+  const sp = Object.create(PixelRenderer.sprites), src = SPR_SRC;
+  const make = rows => PixelRenderer.make(rows, skin.pal);
+  for (const pose of [...RUN_CYCLE,'launch','jump','tuck','land','fall']) {
+    sp['n_' + pose] = make([...src.head,...src[pose]]);
+    sp['nw_' + pose] = make([...src.headWow,...src[pose]]);
+  }
+  sp.n_dead = make([...src.headDead, ...src.fall]); sp.n_slide = make(src.slide);
+  outfits.set(skin.id, sp); return sp;
+}
 
 // ---------------- Player ----------------
 class Player {
@@ -1853,6 +2112,11 @@ class InputManager {
     this.e = engine; this.jumpHeld = false; this.down = false; this.queued = false; this.keyDown = false; this.touchDown = false; this.touchJump = false; this.isTouch = false;
     const jumpKeys = ['Space', 'ArrowUp', 'KeyW'], downKeys = ['ArrowDown', 'KeyS'];
     window.addEventListener('keydown', ev => {
+      if (engine.ui.screen === 'dojo' || engine.ui.screen === 'how') {
+        if (ev.code === 'Escape') engine.ui.show('menu');
+        return;
+      }
+      if (ev.code === 'Space' && ev.target && ev.target.tagName === 'BUTTON' && engine.state === 'menu') return;
       const c = ev.code; if (jumpKeys.includes(c) || downKeys.includes(c) || c === 'ArrowLeft' || c === 'ArrowRight') ev.preventDefault();
       engine.audio.unlock();
       if (jumpKeys.includes(c)) { if (!ev.repeat) this.pressJump('key'); this.keyJump = true; this.syncHeld(); }
@@ -1955,7 +2219,7 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
+    this.el = { dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
@@ -1965,19 +2229,112 @@ class UIManager {
     click('bFresh', () => engine.fresh()); click('bPFresh', () => engine.fresh()); click('bDaily', () => engine.startDaily());
     $('bShare').addEventListener('click', ev => { ev.preventDefault(); this.copyShare(); }); click('bContinue', () => engine.continueSaved());
     ['bRetry', 'bMute', 'bPause'].forEach(id => $(id).addEventListener('pointerdown', ev => ev.stopPropagation()));
-    this.toastT = 0; this.last = {};
+    this.toastT = 0; this.last = {}; this.bindDojo(click);
+  }
+  bindDojo(click) {
+    const $ = this.$;
+    this.skinButtons = SKINS.map(skin => {
+      const button = document.createElement('button'), icon = document.createElement('canvas');
+      icon.width = 24; icon.height = 21;
+      const name = document.createElement('span'), cost = document.createElement('small');
+      name.textContent = skin.name;
+      button.append(icon, name, cost); $('skinRack').appendChild(button);
+      button.addEventListener('click', () => {
+        this.selected = skin; this.e.audio.play('ui'); this.drawShop();
+      });
+      return {button, icon, cost};
+    });
+    click('bDojo', () => { this.selected = this.e.dojo.skin; this.show('dojo'); this.openTab('bShop'); });
+    click('bDojoBack', () => this.show('menu'));
+    for (const id of ['bShop','bMission','bBadge']) click(id, () => this.openTab(id));
+    click('bWear', () => {
+      const dojo = this.e.dojo, id = this.selected.id;
+      if (dojo.p.skin === id || !dojo.equip(id)) return;
+      this.e.audio.play('coin'); this.refreshStats(); this.drawShop();
+      $('dojoMessage').textContent = this.selected.name + ' dipakai!';
+    });
+  }
+  openTab(tab) {
+    const $ = this.$, dojo = this.e.dojo;
+    dojo.rollover(); this.tab = tab;
+    $('dojoMessage').textContent = '';
+    for (const id of ['bShop','bMission','bBadge']) $(id).setAttribute('aria-pressed', String(id === tab));
+    $('dShop').hidden = tab !== 'bShop'; $('dGoals').hidden = tab === 'bShop';
+    $('dShop').parentNode.scrollTop = 0;
+    if (tab === 'bShop') { this.drawShop(); return; }
+    const daily = tab === 'bMission', stats = daily ? dojo.p.day : dojo.p;
+    const list = daily ? missions(stats.date) : BADGES;
+    $('dGoals').textContent = '';
+    for (const [id,name,desc,key,target,gold,xp] of list) {
+      const done = stats.done.includes(id), amount = Math.min(stats[key], target);
+      const card = document.createElement('div'); card.className = done ? 'goal done' : 'goal';
+      const title = document.createElement('div'); title.className = 'goalTop'; title.textContent = name;
+      const status = document.createElement('span'); status.textContent = done ? '✓ Diterima' : amount + ' / ' + target;
+      title.appendChild(status);
+      const meter = document.createElement('div'), fill = document.createElement('div');
+      meter.className = 'goalMeter'; fill.style.width = 100 * amount / target + '%'; meter.appendChild(fill);
+      card.append(title, desc, meter, '+' + gold + ' koin · +' + xp + ' XP'); $('dGoals').appendChild(card);
+    }
+    $('dojoNote').textContent = (daily ? 'Misi berganti pukul 00.00 waktu lokal. ' : 'Prestasi berlaku sepanjang permainan. ') + 'Hadiah otomatis masuk satu kali.';
+  }
+  drawShop() {
+    const $ = this.$, p = this.e.dojo.p, s = this.selected, owned = p.owned.includes(s.id), on = s.id === p.skin;
+    $('dojoMessage').textContent = '';
+    $('skinName').textContent = s.name;
+    $('skinInfo').textContent = on ? 'Skin aktif' : owned ? 'Koleksi kamu' : p.gold < s.price ? 'Kurang ' + (s.price - p.gold) + ' koin' : s.price + ' koin';
+    $('bWear').textContent = on ? 'DIPAKAI' : owned ? 'PAKAI' : 'BELI & PAKAI';
+    $('bWear').disabled = on || (!owned && p.gold < s.price);
+    $('dojoNote').textContent = 'Skin hanya mengubah tampilan. Koin dan XP didapat dari jarak baru, koin lintasan, bos, misi, dan prestasi.' +
+      (Store.persisted(DOJO_KEY) ? ' Progres tersimpan di browser ini.' : ' Gagal menyimpan. Progres baru hanya berlaku dalam sesi ini.');
+    this.skinButtons.forEach(({button,icon,cost},i) => {
+      const skin = SKINS[i];
+      button.setAttribute('aria-pressed', String(skin.id === s.id));
+      cost.textContent = skin.id === p.skin ? 'Dipakai' : p.owned.includes(skin.id) ? 'Dimiliki' : skin.price + ' koin';
+      this.portrait(icon, skin);
+    });
+    this.drawPreview(0);
+  }
+  portrait(canvas, skin) {
+    const c = canvas.getContext('2d'); c.clearRect(0,0,24,21);
+    c.fillStyle = skin.pal.r; c.fillRect(1,6,7,2); c.fillRect(0,5,3,1);
+    c.drawImage(outfit(skin).n_runA, 5, 2);
+    c.fillStyle = '#0d0a16'; c.fillRect(4,18,17,1);
+  }
+  drawPreview(frame) {
+    const c = this.$('skinArt').getContext('2d'), skin = this.selected, pal = skin.pal;
+    c.imageSmoothingEnabled = false; c.fillStyle = '#322546'; c.fillRect(0,0,144,84);
+    c.fillStyle = '#684065'; c.fillRect(0,26,144,38); c.fillStyle = '#ac5d6e'; c.fillRect(0,42,144,25);
+    drawDisc(c, 97, 32, 23, '#ffbc68', '#ef8660');
+    for (let i = 0; i < 30; i++) {
+      const x = i * 5, h = Math.round(10 + 4 * Math.sin(i * 0.9) + Math.abs(i - 15) * 1.25);
+      c.fillStyle = '#432c52'; c.fillRect(x, 67 - h, 5, h);
+    }
+    c.fillStyle = '#221c32'; c.fillRect(0,66,144,18);
+    for (const x of [11,126]) { c.fillRect(x,13,7,54); c.fillRect(x-2,57,11,10); }
+    c.fillRect(4,19,136,3); c.fillRect(3,8,138,7); c.fillRect(0,5,14,4); c.fillRect(130,5,14,4);
+    c.fillStyle = '#dc654e'; c.fillRect(7,14,130,2); c.fillRect(0,66,144,2);
+    c.fillStyle = '#100e1a'; c.fillRect(53,69,39,3);
+    const bob = frame % 4 === 1 || frame % 4 === 2 ? 2 : 0;
+    c.fillStyle = pal.r; c.fillRect(50,32-bob,18,4); c.fillRect(42,30-bob,10,4); c.fillRect(48,36-bob,13,2);
+    c.drawImage(outfit(skin)['n_'+RUN_CYCLE[frame]],50,21-bob,48,48);
   }
   show(name) {
-    for (const k of ['menu', 'how', 'pause', 'over']) this.el[k].hidden = k !== name;
+    this.screen = name;
+    for (const k of ['menu', 'how', 'pause', 'over', 'dojo']) this.el[k].hidden = k !== name;
     const playing = name === null || name === 'pause' || name === 'over';
     this.el.hud.hidden = !playing && name !== null; if (name === null) this.el.hud.hidden = false;
     if (name === 'menu' || name === 'how') this.el.hud.hidden = true;
     this.updateTouch(); this.refreshStats();
-    const focusMap = { menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
+    const focusMap = { dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play' && !this.e.paused; this.el.touch.classList.toggle('on', on); }
   refreshStats() {
+    const dojo = this.e.dojo, xp = dojo.p.xp % 100;
+    this.$('mRank').textContent = 'Lv.' + dojo.level + ' · ' + dojo.p.gold + ' KOIN';
+    this.$('dojoRank').textContent = 'Lv.' + dojo.level + ' · ' + xp + '/100 XP · ' + dojo.p.gold + ' koin';
+    this.$('dojoXP').style.width = xp + '%';
+    this.portrait(this.$('miniSkin'), dojo.skin);
     const sm = this.e.scores; this.$('mBest').textContent = sm.best; this.$('mDeaths').textContent = sm.deaths;
     this.$('bSound').textContent = 'SUARA: ' + (sm.muted ? 'OFF' : 'ON'); this.$('bMusic').textContent = 'MUSIK: ' + (sm.music ? 'ON' : 'OFF'); this.$('bMute').innerHTML = sm.muted ? '&times;' : '&#9834;';
     this.$('hBest').textContent = sm.best; this.$('hDeaths').textContent = sm.deaths;
@@ -2001,8 +2358,17 @@ class UIManager {
     this.$('routeFill').style.transform = 'scaleX(' + ((m % span) / span) + ')';
   }
   toast(text, t = 1.4) { this.el.toast.textContent = text; this.el.toast.hidden = false; this.toastT = t; }
-  tick(dt) { if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.hidden = true; } }
+  tick(dt) {
+    if (this.screen === 'dojo') {
+      if (this.tab === 'bShop' && !this.e.reduced) {
+        const frame = Math.floor(this.e.menuT * 10) % 8;
+        if (this.last.preview !== frame) { this.last.preview = frame; this.drawPreview(frame); }
+      }
+      if (this.tab === 'bMission' && this.e.dojo.p.day.date !== Daily.key()) this.openTab(this.tab);
+    }
+    if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.hidden = true; } }
   gameOver(info) {
+    this.$('oEarnings').textContent = this.e.world.practice ? 'Mode latihan' : this.e.dojo.summary();
     this.$('oCause').textContent = info.causeName; this.$('oMsg').textContent = info.msg; this.$('oScore').textContent = info.score;
     this.$('oBest').textContent = info.best; this.$('oDeaths').textContent = info.deaths; this.$('oNew').hidden = !info.newBest;
     const cp = info.cp; this.$('bRetry2').textContent = cp ? 'LANJUT ' + Math.floor(cp.x / 10) + ' m' : 'COBA LAGI'; this.$('bFresh').hidden = !cp;
@@ -2020,7 +2386,7 @@ class UIManager {
 class DebugManager {
   constructor(engine) { this.e = engine; this.on = false; this.panel = document.getElementById('debugPanel'); this.fps = 60; this.frames = 0; this.acc = 0; this.results = null; this.taps = 0; }
   toggle() { this.on = !this.on; this.panel.hidden = !this.on; this.render(); }
-  toggleInvincible() { if (this.e.world) { this.e.world.invincible = !this.e.world.invincible; this.e.ui.toast(this.e.world.invincible ? 'KEBAL: ON' : 'KEBAL: OFF'); } }
+  toggleInvincible() { if (this.e.world) { this.e.world.practice = true; this.e.world.invincible = !this.e.world.invincible; this.e.ui.toast(this.e.world.invincible ? 'KEBAL: ON' : 'KEBAL: OFF'); } }
   tick(dt) { this.frames++; this.acc += dt; if (this.acc >= 0.5) { this.fps = this.frames / this.acc; this.frames = 0; this.acc = 0; if (this.on) this.render(); } }
   render() {
     if (!this.on) return; const w = this.e.world; const p = w && w.player;
@@ -2084,6 +2450,14 @@ const Sim = {
 
 const SelfTest = {
   run() {
+    const e = window.NinjaSabar;
+    if (!e) return this.suite();
+    const live = e.dojo;
+    e.dojo = new Dojo({ get: () => null, set() {} });
+    try { return this.suite(); }
+    finally { e.dojo = live; e.ui.refreshStats(); }
+  },
+  suite() {
     const R = []; const add = (name, pass, detail) => R.push({ name, pass: !!pass, detail });
     const flat = (s = 140) => new World(5, { headless: true, noDirector: true, speed: s });
     // 1. jump height & duration
@@ -2287,6 +2661,40 @@ const SelfTest = {
       const recycled = particle.spawn({ x: 4, y: 2 });
       add('Daur ulang partikel', !recycled.text && !recycled.fade && !recycled.grow, 'efek benturan tidak membawa teks skor sebelumnya');
     }
+    // In-memory tests use separate saves, including a change of local date.
+    {
+      let data = null, date = '2026-12-23';
+      const db = { get: () => data, set: (_, value) => { data = JSON.parse(JSON.stringify(value)); } };
+      const open = () => new Dojo(db, () => date);
+      const run = (daily = null) => ({ seed:42, daily, player:{ x:0 }, bossesBeaten:0 });
+      const w = run(), dojo = open();
+      dojo.begin(w);
+      const noFunds = !dojo.equip('raiden') && !dojo.equip('missing') && !dojo.p.gold;
+      w.player.x = 2000; dojo.record(w, 'checkpoint');
+      w.player.x = 4800; w.bossesBeaten = 1; dojo.record(w, 'bossDown');
+      dojo.record(w, 'coin', 2412);
+      const before = JSON.stringify(data);
+      const loaded = open(), cp = run(); cp.checkpoint = {x:2000}; cp.player.x = 1964;
+      loaded.begin(cp, true);
+      cp.player.x = 2450; loaded.record(cp, 'coin', 2412);
+      cp.player.x = 4800; cp.bossesBeaten = 1; loaded.record(cp, 'bossDown');
+      add('Hadiah cek poin', before === JSON.stringify(data), 'muat ulang, koin, jarak, prestasi dan bos dihitung sekali');
+      const gold = loaded.p.gold;
+      loaded.record(cp, 'coin', 2459);
+      add('Koin terlewat', loaded.p.gold === gold + 1 && loaded.p.picked === 2, 'koin baru pada lintasan lama tetap dihargai');
+      const purchase = loaded.equip('bambu') && loaded.equip('sumi') && loaded.equip('bambu');
+      const again = open();
+      add('Toko dan koleksi', noFunds && purchase && again.p.gold === gold + 1 - 15 && again.p.skin === 'bambu', 'saldo cukup, pembelian satu kali, skin tersimpan');
+      add('Level dan prestasi', again.level >= 2 && again.p.done.includes('hunter'), '100 XP per level, prestasi tersimpan');
+      const d = run(date); again.begin(d); d.player.x = 3000; again.record(d, 'death');
+      const prev = JSON.stringify(data);
+      const second = run(date); again.begin(second); second.player.x = 3000; again.record(second, 'death');
+      add('Ulang Harian', prev === JSON.stringify(data), 'lintasan Harian yang sama tidak memberi hadiah ganda');
+      const total = again.p.gold; date = '2026-12-24'; again.rollover();
+      add('Misi ganti tanggal', again.p.day.done.length === 0 && !again.p.day.meters && again.p.gold === total && again.p.done.includes('hunter'), 'hanya progres misi direset');
+      add('Sprite koleksi', SKINS.every(s => [...RUN_CYCLE,'jump','fall','launch','tuck','slide','land','dead'].every(k => outfit(s)['n_' + k])), 'pose lengkap pada semua skin');
+    }
+
     return R;
   }
 };
@@ -2467,7 +2875,7 @@ class GameEngine {
   constructor() {
     this.canvas = document.getElementById('screen'); this.ctx = this.canvas.getContext('2d');
     this.buf = document.createElement('canvas'); this.bctx = this.buf.getContext('2d');
-    this.scores = new ScoreManager(); this.audio = new AudioEngine(); this.audio.muted = this.scores.muted; this.music = new Music(this.audio); this.music.on = this.scores.music; this.zoneIdx = 0;
+    this.dojo = new Dojo(); this.scores = new ScoreManager(); this.audio = new AudioEngine(); this.audio.muted = this.scores.muted; this.music = new Music(this.audio); this.music.on = this.scores.music; this.zoneIdx = 0;
     this.particles = new ParticleSystem(380); this.ui = new UIManager(this); this.input = new InputManager(this); this.debug = new DebugManager(this);
     PixelRenderer.build(); this.state = 'menu'; this.paused = false; this.acc = 0; this.lastTs = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1;
     this.camX = 0; this.prevCam = 0; this.menuT = 0; this.overT = 0; this.ov = []; this.fixedSeed = null; this.lastCause = null; this.sameStreak = 0; this.msgRng = mulberry32(Date.now() & 0xffff);
@@ -2499,30 +2907,30 @@ class GameEngine {
     this.world = new World(seed, { habits: this.scores.habits, listener: (t, d) => this.onEvent(t, d) });
     this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
-  start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
+  start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.dojo.begin(this.world); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
   fresh() { if (this.world && this.world.daily) this.startDaily(); else this.start(); }
   /** Daily challenge: seed from today's date and neutral habits, so everyone gets the same course. */
   startDaily() {
-    this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key;
+    this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key; this.dojo.begin(w);
     const st = Daily.stats(); st.runs++; Daily.save(st);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
   }
-  restart() { const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.fresh(); }
+  restart() { if (this.state === 'play') this.dojo.record(this.world, 'restart'); const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.fresh(); }
   savedCheckpoint() { const cp = Store.get('ns_cp', null); return cp && cp.dir && typeof cp.x === 'number' ? cp : null; }
   continueSaved() { const cp = this.savedCheckpoint(); if (cp) this.resume(cp); else this.start(); }
   /** Rebuild the run from a checkpoint: same seed, director state restored, so the course after it is identical. */
   resume(cp) {
     this.audio.unlock();
     const w = new World(cp.seed, { habits: cp.habits, listener: (t, d) => this.onEvent(t, d) }); w.director.restore(cp.dir);
-    w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.bonus = cp.bonus || 0; w.bossesBeaten = cp.bosses || 0; w.daily = cp.daily || null; w.checkpoint = cp;
+    w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.bonus = cp.bonus || 0; w.bossesBeaten = cp.bosses || 0; w.daily = cp.daily || null; w.checkpoint = cp; w.practice = !!cp.practice; this.dojo.begin(w, true);
     const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
   }
   toMenu() { this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
-    if (this.state !== 'play') return; this.paused = !this.paused; this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
+    if (this.state !== 'play') return; this.paused = !this.paused; if (this.paused) this.dojo.record(this.world, 'pause'); this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
     this.input.keyJump = this.input.keyDown = this.input.touchJump = this.input.touchDown = this.input.slideTap = false;
     this.input.canvasPtrs.clear(); this.input.syncHeld(); this.input.syncDown();
     this.world.input.jumpPressed = this.world.input.downTap = false;
@@ -2531,6 +2939,8 @@ class GameEngine {
   toggleMute() { this.scores.muted = !this.scores.muted; this.audio.muted = this.scores.muted; this.scores.save(); this.ui.refreshStats(); if (!this.audio.muted) { this.audio.unlock(); this.audio.play('ui'); } }
   // ---- events from the simulation: sound, particles, juice ----
   onEvent(t, d) {
+    if (['coin','bossDown','checkpoint','death'].includes(t)) this.dojo.record(this.world, t, d.x);
+    if (t === 'checkpoint' && this.world.practice) d.cp.practice = true;
     const A = this.audio, P = this.particles, w = this.world;
     switch (t) {
       case 'jump': A.play('jump'); for (let i = 0; i < 5; i++) P.spawn({ x: d.x - 4 + i * 2, y: GY - 1, vx: -30 - Math.random() * 30, vy: -20 - Math.random() * 30, life: 0.3, col: '#d8c8a8', size: 2, fade: true }); break;
@@ -2604,7 +3014,7 @@ class GameEngine {
       while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if (w.dead) { this.acc = 0; break; } }
       this.particles.update(dt);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
-      this.ui.hud(w.score);
+      this.dojo.record(w); this.ui.hud(w.score);
       const cursed = w.curseT > 0; if (cursed !== this.cursedUi) { this.cursedUi = cursed; document.getElementById('tJump').classList.toggle('cursed', cursed); document.getElementById('tSlide').classList.toggle('cursed', cursed); }
     } else if (this.state === 'dying') {
       if (this.hitstop > 0) this.hitstop -= dt;
@@ -2736,7 +3146,7 @@ class GameEngine {
     for (const h of holes) { const x1 = Math.round(h.x1 - cam), x2 = Math.round(h.x2 - cam); c.fillStyle = '#2a1820'; c.fillRect(x1 - 1, GY + 2, 2, LOGIC_H - GY); c.fillRect(x2 - 1, GY + 2, 2, LOGIC_H - GY); c.fillStyle = lip; c.fillRect(x1 - 2, GY, 2, 3); c.fillRect(x2, GY, 2, 3); c.fillStyle = '#0a0610'; c.fillRect(x1 + 1, GY + 6, Math.max(0, x2 - x1 - 2), LOGIC_H - GY); }
   }
   drawPlayer(c, cam, alpha) {
-    const w = this.world, p = w.player, S = PixelRenderer.sprites;
+    const w = this.world, p = w.player, S = outfit(this.dojo.skin);
     if (this.state === 'dying' || this.state === 'over') {
       const a = this.deathAnim; if (!a) return; const sx = Math.round(a.x - cam), sy = Math.round(a.y);
       if (a.type === 'flat') { const s = S.n_dead; c.drawImage(s, sx - 8 - 3, sy - 5, 22, 5); for (let i = 0; i < 3; i++) { const an = a.rot * 5 + i * 2.1; c.fillStyle = '#ffe08a'; c.fillRect(sx + Math.round(Math.cos(an) * 9), sy - 10 + Math.round(Math.sin(an) * 3), 2, 2); } return; }
@@ -2781,13 +3191,14 @@ class GameEngine {
     }
   }
   drawBand(c, x, y, slide) {
+    const pal = this.dojo.skin.pal;
     const p = this.world.player, t = p.anim * 11, lift = clamp(p.vy / 90, -3, 3);
     for (let i = 1; i <= 12; i++) {
       const v = i / 12;
       const yy = y + Math.round(v * (Math.sin(t - i * 0.55) * 2.2 - lift - slide));
-      c.fillStyle = i < 7 ? '#e73827' : '#a01b27'; c.fillRect(x - i, yy, 1, i < 10 ? 2 : 1);
-      if (i <= 8) { c.fillStyle = '#802037'; c.fillRect(x - i, yy + 2 + Math.round(v * 2), 1, 1); }
-      if (i <= 4) { c.fillStyle = '#ff9459'; c.fillRect(x - i, yy, 1, 1); }
+      c.fillStyle = i < 7 ? pal.r : pal.R; c.fillRect(x - i, yy, 1, i < 10 ? 2 : 1);
+      if (i <= 8) { c.fillStyle = pal.R; c.fillRect(x - i, yy + 2 + Math.round(v * 2), 1, 1); }
+      if (i <= 4) { c.fillStyle = pal.r; c.fillRect(x - i, yy, 1, 1); }
     }
   }
   ambient(cam, W, night) {
