@@ -18,12 +18,12 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);overflow:hidden;overscroll-behavior:none}
 body{font-family:var(--body);font-size:16px}
-#app{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#screen{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+#app{position:fixed;top:0;right:0;bottom:0;left:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#screen{touch-action:none;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.layer{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
   padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px))}
 .layer > *{pointer-events:auto}
-.panel{background:var(--panel);border:4px solid var(--paper);box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px rgba(0,0,0,.55);
+.panel{box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;background:var(--panel);border:4px solid var(--paper);box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px rgba(0,0,0,.55);
   padding:18px 20px;max-width:min(560px,100%);max-height:calc(100% - 24px);overflow:auto;text-align:center;image-rendering:pixelated}
 .logo{font-family:var(--pixel);line-height:1.15;margin:0;letter-spacing:2px;text-wrap:balance}
 .logo .l1{display:block;font-size:clamp(26px,6.4vw,54px);color:var(--paper);text-shadow:4px 4px 0 var(--red-dk),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
@@ -57,7 +57,7 @@ body{font-family:var(--body);font-size:16px}
 .ib{font-family:var(--pixel);font-size:11px;width:38px;height:38px;padding:0;background:rgba(14,11,22,.7);color:var(--paper);border:2px solid var(--paper);cursor:pointer}
 .ib:active{background:var(--red)}
 .ib:focus-visible{outline:2px dashed var(--gold);outline-offset:2px}
-#touch{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;
+#touch{position:absolute;bottom:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;
   padding:0 max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(10px,env(safe-area-inset-left,0px))}
 #touch.on{display:flex}
 .tb{pointer-events:auto;touch-action:none;width:clamp(64px,19vh,112px);height:clamp(64px,19vh,112px);border-radius:50%;border:3px solid rgba(244,233,208,.6);
@@ -70,7 +70,7 @@ body{font-family:var(--body);font-size:16px}
 .over .msg{font-size:clamp(20px,4.2vw,28px);line-height:1.3;color:var(--paper);margin:6px 0 12px;text-wrap:balance}
 .over .newbest{font-family:var(--pixel);font-size:12px;color:var(--gold);margin-bottom:8px;animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
-.replay{display:block;margin:0 auto 10px;width:min(260px,70%);aspect-ratio:16/9;max-width:100%;image-rendering:pixelated;border:3px solid var(--paper);background:#000}
+.replay{display:block;margin:0 auto 10px;width:min(260px,70%);height:auto;max-width:100%;image-rendering:pixelated;border:3px solid var(--paper);background:#000}
 .dailybox{background:var(--sumi);border:2px dashed var(--gold);padding:10px;margin:0 0 12px;text-align:left}
 .dailybox b{font-family:var(--pixel);font-size:11px;color:var(--gold)}
 .dailybox textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;background:var(--ink);color:var(--paper);border:1px solid #3a3150;font:13px/1.5 var(--body);resize:none;padding:6px}
@@ -80,7 +80,53 @@ body{font-family:var(--body);font-size:16px}
 #debugPanel{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:min(420px,92vw);max-height:60vh;overflow:auto;
   background:rgba(0,0,0,.82);color:#9ef59e;font:11px/1.45 ui-monospace,Menlo,monospace;padding:8px 10px;border:1px solid #9ef59e;pointer-events:auto;white-space:pre-wrap}
 #debugPanel button{font:11px ui-monospace,monospace;margin:4px 4px 0 0;background:#123;color:#9ef59e;border:1px solid #9ef59e;padding:3px 6px;cursor:pointer}
-#rotate{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);transform:translateX(-50%);font-size:13px;color:var(--muted);background:rgba(0,0,0,.6);padding:6px 10px;pointer-events:none;white-space:nowrap}
+#route{display:none}
+#toast{max-width:92vw;text-align:center;white-space:normal;line-height:1.4}
+@media (orientation:portrait) {
+  #hud{flex-wrap:wrap;gap:6px}
+  .hudbtns{gap:4px}
+  .hudbox{padding:5px;font-size:clamp(8px,2.35vw,12px)}
+  #hud .ib{width:42px;height:42px}
+  #route{display:flex;position:absolute;top:calc(env(safe-area-inset-top,0px) + 94px);left:6%;right:6%;flex-wrap:wrap;
+    justify-content:space-between;gap:8px;color:var(--paper);font:clamp(9px,2.4vw,13px) var(--pixel);text-shadow:2px 2px var(--ink)}
+  #routeTrack{width:100%;height:6px;background:rgba(14,11,22,.7);border:1px solid #a99fc0}
+  #routeFill{height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+  #touch{bottom:5vh;padding-left:6vw;padding-right:6vw}
+  .tb{width:clamp(74px,30vw,148px);height:clamp(74px,30vw,148px);font-size:clamp(9px,2.6vw,13px)}
+  #toast{top:20%;font-size:clamp(10px,2.8vw,14px);width:90%}
+  .panel{padding:14px 12px}
+  .btn{font-size:11px;padding:13px 10px}
+  .btn.big{font-size:14px;padding:15px}
+  .stat b{font-size:13px}
+}
+@media (orientation:portrait) and (max-height:680px), (max-aspect-ratio:1/1) and (min-aspect-ratio:2/3) {
+  #route{display:none}
+  #touch{bottom:1vh}
+  .tb{height:14vh;width:27vw;border-radius:18px}
+  #toast{top:18%}
+}
+@media (max-width:360px) {
+  #hud .ib{width:38px;height:42px}
+  .hudbtns .hudbox .k{display:block}
+  .hudbtns .hudbox{margin-right:0!important}
+  .hudbox{padding:4px;font-size:8px}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .panel{padding:10px 16px;max-height:calc(100% - 16px)}
+  .logo .l1,.logo .l2{display:inline-block;font-size:28px;margin:0 6px}
+  .stamp{width:25px;height:25px;font-size:18px}
+  .btn,.btn.big{font-size:11px;padding:12px 14px}
+  .stats{margin:9px 0}
+  .stat{padding:4px}
+  .stat b{font-size:13px}
+  .tag,.small{margin:6px auto}
+  .replay{width:150px}
+  .over .msg{font-size:17px;margin:4px 0}
+  .tb{height:14vh;min-height:44px;width:18vw;max-width:132px;border-radius:14px;font-size:10px}
+  #touch{padding-bottom:max(3px,env(safe-area-inset-bottom,0px))}
+  #toast{font-size:13px}
+}
+@media (pointer:coarse){#menu .panel > .small:last-child{display:none}}
 @media (prefers-reduced-motion: reduce){.over .newbest{animation:none}}
 </style>
 
@@ -97,13 +143,15 @@ body{font-family:var(--body);font-size:16px}
       <button class="ib" id="bMute" title="Suara (M)" aria-label="Suara">&#9834;</button>
       <button class="ib" id="bPause" title="Jeda (P)" aria-label="Jeda">II</button>
     </div>
+    <div id="route"><span id="zoneName"></span><span id="distance"></span>
+      <div id="routeTrack"><div id="routeFill"></div></div>
+    </div>
   </div>
 
   <div id="touch">
     <div class="tb slide" id="tSlide">NUNDUK</div>
     <div class="tb" id="tJump">LOMPAT</div>
   </div>
-  <div id="rotate" hidden>Putar HP ke mode landscape biar lega</div>
   <div id="toast" hidden></div>
 
   <div class="layer" id="menu">
@@ -201,6 +249,7 @@ body{font-family:var(--body);font-size:16px}
 const LOGIC_H = 216, GY = 176, STEP = 1 / 120;
 const PHYS = { g: 1500, jumpV: -430, dblV: -370, cutV: -170, coyote: 0.08, buffer: 0.12, fastFall: 3200, maxFall: 720, slideMin: 0.32 };
 const BASE_SPEED = 140, MAX_SPEED = 320;
+const REPLAY_HZ = 30;
 const PLAYER_SX = 72; // player screen x (logical px)
 const Physics = {
   speedAt(x) { return Math.min(MAX_SPEED, BASE_SPEED + Math.max(0, x - 200) / 10 * 0.06); },
@@ -681,11 +730,12 @@ const Daily = {
   key(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
   label(d = new Date()) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); },
   seed(key) { let h = 2166136261; for (const ch of 'ninja-sabar-harian-' + key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; },
-  stats() { const st = Store.get('ns_daily', null), k = this.key(); return st && st.date === k ? st : { date: k, best: 0, deaths: 0, bosses: 0, runs: 0 }; },
+  stats(k = this.key()) { const st = Store.get('ns_daily', null); return st && st.date === k ? st : { date: k, best: 0, deaths: 0, bosses: 0, runs: 0 }; },
   save(st) { Store.set('ns_daily', st); },
-  share(st, label = this.label()) {
+  bossText(n) { return n < BIOMES.length ? n + '/' + BIOMES.length : n + ' dikalahkan'; },
+  share(st, label = st.date ? st.date.slice(5).split('-').reverse().join('/') : this.label()) {
     const icons = ['🌾', '🏮', '🏔️', '🌊']; let map = ''; for (let i = 0; i < 4; i++) map += st.best * 10 >= i * ZONE_LEN ? icons[i] : '⬛';
-    return 'Ninja Sabar · Harian ' + label + '\n🥷 Terjauh ' + st.best + ' m · 💀 Mati ' + st.deaths + 'x\n🗺️ ' + map + '  👹 Bos ' + st.bosses + '/4';
+    return 'Ninja Sabar · Harian ' + label + '\n🥷 Terjauh ' + st.best + ' m · 💀 Mati ' + st.deaths + 'x\n🗺️ ' + map + '  👹 Bos ' + this.bossText(st.bosses);
   }
 };
 
@@ -1345,6 +1395,18 @@ const BOSS_DEFS = {
   salju: { name: 'YUKI-ONNA', pattern: ['H', 'L', 'H', 'LL', 'H', 'L'], low: 'ice', high: 'breath' },
   pantai: { name: 'GURITA RAKSASA', pattern: ['T', 'H', 'T', 'L', 'H', 'T', 'H'], low: 'shell', high: 'ink' },
 };
+// Variants keep the same number of double shots and slams, so they occupy the same time.
+const BOSS_ALT = {
+  desa: ['L','L','H','L','H','LL'],
+  matsuri: ['H','LL','L','H','L','H'],
+  salju: ['H','H','L','H','LL','L'],
+  pantai: ['H','T','L','T','H','T','L']
+};
+function bossPattern(zone, seed, x) {
+  const lap = Math.floor(x / (ZONE_LEN * BIOMES.length));
+  const bit = (seed >>> BIOMES.findIndex(b => b.key === zone)) & 1;
+  return (bit + lap) % 2 ? BOSS_ALT[zone] : BOSS_DEFS[zone].pattern;
+}
 const BOSS_INTRO = 1.0;
 function bossInterval(s) { return clamp(0.85 - (s - 140) / 700, 0.6, 0.85); }
 /** Seconds from the boss appearing until its last shot has passed the player. */
@@ -1446,7 +1508,8 @@ function drawBoss(r, zone, x, t, atk, hurt, state) {
 class Boss extends Ob {
   constructor(w, x, zone) {
     super(w, x); this.zone = zone; this.def = BOSS_DEFS[zone]; this.cause = 'boss_' + zone; this.sx = x; this.off = 420; this.bx = x; this.i = 0; this.nextT = 0; this.shots = []; this.queue = [];
-    this.hpMax = this.def.pattern.length + this.def.pattern.filter(a => a === 'LL').length; this.hp = this.hpMax; this.hurtT = 0; this.atkT = 0;
+    this.pattern = bossPattern(zone, w.seed, x);
+    this.hpMax = this.pattern.length + this.pattern.filter(a => a === 'LL').length; this.hp = this.hpMax; this.hurtT = 0; this.atkT = 0;
   }
   update(dt) {
     super.update(dt); const p = this.p, s = this.w.speed;
@@ -1454,9 +1517,9 @@ class Boss extends Ob {
     if (this.st === 'intro') { this.off = lerp(420, 210, clamp(this.stT / (BOSS_INTRO * 0.9), 0, 1)); if (this.stT >= BOSS_INTRO) { this.set('fight'); this.nextT = 0; } }
     if (this.st === 'fight') {
       while (this.queue.length && this.stT >= this.queue[0]) { this.queue.shift(); this.fire('L'); }
-      if (this.i < this.def.pattern.length && this.stT >= this.nextT) { const a = this.def.pattern[this.i++], iv = bossInterval(s); this.fire(a); this.nextT += bossGap(a, iv); if (a === 'LL') this.queue.push(this.stT + 0.75); }
+      if (this.i < this.pattern.length && this.stT >= this.nextT) { const a = this.pattern[this.i++], iv = bossInterval(s); this.fire(a); this.nextT += bossGap(a, iv); if (a === 'LL') this.queue.push(this.stT + 0.75); }
       for (const sh of this.shots) if (sh.passed && !sh.counted) { sh.counted = true; this.hp = Math.max(0, this.hp - 1); this.hurtT = 0.25; }
-      if (this.i >= this.def.pattern.length && !this.queue.length && this.shots.every(sh => sh.passed)) { this.set('down'); this.hp = 0; this.w.activeBoss = null; this.w.bossDefeated(this); }
+      if (this.i >= this.pattern.length && !this.queue.length && this.shots.every(sh => sh.passed)) { this.set('down'); this.hp = 0; this.w.activeBoss = null; this.w.bossDefeated(this); }
     }
     if (this.st === 'down') { this.off += (120 + this.stT * 400) * dt; if (this.stT > 1.6) this.set('done'); }
     if (this.hurtT > 0) this.hurtT -= dt; if (this.atkT > 0) this.atkT -= dt;
@@ -1475,6 +1538,16 @@ class Boss extends Ob {
   draw(r) {
     if (this.st === 'idle' || this.st === 'done') return;
     const top = drawBoss(r, this.zone, this.bx, this.t, this.atkT, this.hurtT, this.st);
+    if (this.st === 'fight') {
+      const incoming = this.shots.find(shot => shot.threat());
+      if (incoming) {
+        const t = incoming.threat(), eta = (t.x - this.p.x - 5) / (this.w.speed - t.vx);
+        if (eta > 0 && eta <= 0.36) {
+          const high = t.kind === 'high';
+          r.label(this.p.x + 36, GY - 52, high ? 'NUNDUK' : 'LOMPAT', high ? '#9fd6ff' : '#ffe08a', 5);
+        }
+      }
+    }
     if (this.st !== 'down') { r.label(this.bx + 15, top - 14, this.def.name, '#ffe08a', 3.6); r.px(this.bx - 6, top - 9, 42, 4, '#1a1423'); r.px(this.bx - 5, top - 8, Math.round(40 * this.hp / this.hpMax), 2, '#d8342c'); }
     else r.label(this.bx + 15, top - 12, this.stT < 0.8 ? 'AMPUN!' : 'KABUR~', '#ffffff', 5);
   }
@@ -1563,16 +1636,23 @@ class TrapDirector {
   settle(s) { return s * 0.62; }
   minGap(prevType, nextType, s) { return (prevType ? this.settle(s) : 0) + TRAP_DEFS[nextType].lead(s) + s * 0.3 + 12; }
   update() { let guard = 0; while (this.nextX < this.w.player.x + 600 && guard++ < 8) this.spawnChunk(); }
-  /** Next trap to introduce in a zone: the zone's signature trap first, then the global order limited to the zone's pool. */
-  nextIntro(zone) { const sig = ZONE_SIGNATURE[zone]; if (sig && !this.unlocked.includes(sig)) return sig; return INTRO_ORDER.find(t => !this.unlocked.includes(t) && ZONE_POOLS[zone].includes(t)) || null; }
+  // The first few hazards teach the controls. Later, vary the order within the zone.
+  nextIntro(zone) {
+    const signature = ZONE_SIGNATURE[zone];
+    if (signature && !this.unlocked.includes(signature)) return signature;
+    const options = INTRO_ORDER.filter(t => !this.unlocked.includes(t) && ZONE_POOLS[zone].includes(t));
+    if (!options.length) return null;
+    return pick(this.rng, options.slice(0, this.introCount < 2 ? 3 : options.length));
+  }
   allowed(zone) { const pool = ZONE_POOLS[zone]; return this.unlocked.filter(t => BASICS.includes(t) || pool.includes(t)); }
   choose(s, x) {
     const r = this.rng, seen = this.habits.seen || {}, zone = biomeAt(x).cur, pool = ZONE_POOLS[zone];
     // introduce traps progressively; traps already met in earlier runs come back sooner
     const nextT = this.nextIntro(zone);
-    if (nextT) { const wait = this.introCount < 4 || nextT === ZONE_SIGNATURE[zone] ? 1 : (seen[nextT] ? 1 : 2);
-      if (this.sinceIntro >= wait) { this.introCount++; this.unlocked.push(nextT); this.sinceIntro = 0; return { type: nextT, intro: true }; } }
-    this.sinceIntro++;
+    if (nextT && (nextT === ZONE_SIGNATURE[zone] || this.sinceIntro >= 1 ||
+        (this.introCount >= 2 && r() < (seen[nextT] ? 0.7 : 0.42)))) {
+      return { type: nextT, intro: true };
+    }
     const h = this.habits, greed = h.coinSeen > 4 ? h.coinTaken / h.coinSeen : 0.3, early = h.jumps > 8 ? h.earlyJumps / h.jumps : 0.2;
     const recent = this.history.slice(-3); let tot = 0; const cand = [];
     const avail = this.allowed(zone);
@@ -1602,57 +1682,62 @@ class TrapDirector {
     this.rng.set(sn.rng); this.nextX = sn.nextX; this.nextCp = sn.nextCp; this.history = sn.history.slice(); this.unlocked = sn.unlocked.slice(); this.introCount = sn.introCount || 0;
     this.sinceIntro = sn.sinceIntro; this.runCounts = Object.assign({}, sn.runCounts); this.prev = sn.prev; this.bossDone = Object.assign({}, sn.bossDone || {}); this.chunks = [];
   }
-  /** Largest lead among traps that could come next: allowed or about-to-be-introduced ones in this zone and the following one. */
-  maxLead(s, x) {
-    const z = Math.floor(Math.max(0, x) / ZONE_LEN), set = new Set();
-    for (const zi of [z, z + 1]) { const zone = BIOMES[zi % BIOMES.length].key; for (const t of this.allowed(zone)) set.add(t); const n = this.nextIntro(zone); if (n) set.add(n); }
-    let m = 0; for (const t of set) m = Math.max(m, TRAP_DEFS[t].lead(s)); return m;
-  }
-  spawnCheckpoint(x) {
+  // nextX reserves recovery time. Add only the chosen trap's lead once its type is known.
+  recovery(end) { return this.minGap('trap', 'checkpoint', Physics.speedAt(end + 1200)); }
+  spawnCheckpoint(x, bossX = null) {
     const s = Physics.speedAt(x), cp = new Checkpoint(this.w, x); cp.trapType = 'checkpoint'; this.w.obstacles.push(cp);
-    const end = x + 24, minGap = this.settle(s) + this.maxLead(s, end) + s * 0.3 + 12, gap = minGap + s * 0.8; // extra breathing room after a respawn
+    const end = x + 24, minGap = this.recovery(end), gap = bossX == null ? minGap + s * 0.55 : bossX - end;
     this.chunks.push({ type: 'checkpoint', x, end, s, gap, minGap }); if (this.chunks.length > 40) this.chunks.shift();
-    this.nextCp = x + CP_INTERVAL; this.nextX = end + gap; this.prev = 'checkpoint'; cp.snap = this.snapshot();
+    this.nextCp = x + CP_INTERVAL; this.nextX = bossX == null ? end + gap : bossX; this.prev = 'checkpoint'; cp.snap = this.snapshot();
   }
   spawnBoss(x, z, zone) {
     const s = Physics.speedAt(x), b = new Boss(this.w, x, zone); b.trapType = 'boss'; this.w.obstacles.push(b); this.bossDone[z] = true;
-    const end = x + bossLen(zone, x), minGap = this.settle(s) + this.maxLead(s, end) + s * 0.3 + 12;
-    this.chunks.push({ type: 'boss', x, end, s, variant: zone, gap: minGap + s * 0.3, minGap }); if (this.chunks.length > 40) this.chunks.shift();
-    this.nextX = end + minGap + s * 0.3; this.prev = 'boss'; this.nextCp = Math.max(this.nextCp, this.nextX);
+    const end = x + bossLen(zone, x), minGap = this.recovery(end);
+    const nextZone = (z + 1) * ZONE_LEN;
+    this.nextX = Math.max(nextZone, end + minGap);
+    this.chunks.push({ type: 'boss', x, end, s, variant: zone, gap: this.nextX - end, minGap }); if (this.chunks.length > 40) this.chunks.shift();
+    this.prev = 'boss'; this.nextCp = nextZone + CP_INTERVAL;
   }
   spawnChunk() {
-    { // each zone ends with a boss, right after a checkpoint
-      const z = Math.floor(this.nextX / ZONE_LEN), zone = BIOMES[z % BIOMES.length].key, s = Physics.speedAt(this.nextX);
-      const zoneEnd = (z + 1) * ZONE_LEN, len = bossLen(zone, this.nextX);
-      if (!this.bossDone[z] && this.nextX >= zoneEnd - len - s * 3.8 - 500) { // leave room for the checkpoint gap so the fight ends inside the zone
-        // not enough room left in this zone (e.g. a run resumed late in it): skip its boss instead of spilling into the next zone
-        if (this.nextX > zoneEnd - len * 0.6) this.bossDone[z] = true;
-        else if (this.prev !== 'checkpoint') return this.spawnCheckpoint(this.nextX);
-        else return this.spawnBoss(this.nextX, z, zone);
-      }
-      void s;
+    const z = Math.floor(this.nextX / ZONE_LEN), zone = BIOMES[z % BIOMES.length].key;
+    const zoneEnd = (z + 1) * ZONE_LEN, endSpeed = Physics.speedAt(zoneEnd);
+    // Reserve the fight and its shrine at the end, independent of random gaps earlier in the zone.
+    const bossX = zoneEnd - bossLen(zone, zoneEnd) - 12;
+    const shrineX = bossX - 24 - 1.22 * endSpeed - 12;
+    const needsBoss = !this.bossDone[z];
+    if (needsBoss && this.prev === 'checkpoint' && this.nextX >= bossX && this.nextX + bossLen(zone, this.nextX) <= zoneEnd)
+      return this.spawnBoss(this.nextX, z, zone);
+    // Older saves and debug starts can land inside the reserved area.
+    if (needsBoss && this.nextX > shrineX) {
+      if (this.prev === 'checkpoint' && this.nextX <= bossX) return this.spawnBoss(bossX, z, zone);
+      this.nextX = zoneEnd; this.nextCp = zoneEnd + CP_INTERVAL; return this.spawnChunk();
     }
-    if (this.nextX >= this.nextCp) return this.spawnCheckpoint(this.nextX);
-    const x = this.nextX, s = Physics.speedAt(x), diff = this.difficulty(x), c = this.choose(s, x), type = c.type, v = this.variantFor(type), def = TRAP_DEFS[type];
+    if (this.nextX >= this.nextCp && shrineX - this.nextX > endSpeed * 3.4 + 100)
+      return this.spawnCheckpoint(this.nextX);
+    const c = this.choose(Physics.speedAt(this.nextX), this.nextX), type = c.type, def = TRAP_DEFS[type];
+    const x = this.nextX + Math.max(def.lead(Physics.speedAt(this.nextX)), def.lead(Physics.speedAt(this.nextX + 300)));
+    const s = Physics.speedAt(x), diff = this.difficulty(x), end = x + def.len(s), minGap = this.recovery(end);
+    if (needsBoss && end + minGap > shrineX) {
+      if (this.prev === 'checkpoint') return this.spawnBoss(bossX, z, zone);
+      return this.spawnCheckpoint(shrineX, bossX);
+    }
+    if (c.intro) { this.introCount++; this.unlocked.push(type); this.sinceIntro = 0; }
+    else this.sinceIntro++;
+    const v = this.variantFor(type);
     const obs = def.build(this.w, x, s, v); for (const o of obs) { o.trapType = type; this.w.obstacles.push(o); }
-    const end = x + def.len(s);
     const chunk = { type, x, end, s, variant: v, intro: !!c.intro };
     this.chunks.push(chunk); if (this.chunks.length > 40) this.chunks.shift();
     this.history.push(type); this.runCounts[type] = (this.runCounts[type] || 0) + 1;
-    // pick the next start: min safe gap + random slack that shrinks with difficulty
-    const nextPreview = null; // next type unknown yet: reserve the largest lead among unlocked traps for safety
-    const maxLead = this.maxLead(s, end);
-    const minGap = this.settle(s) + maxLead + s * 0.3 + 12;
-    const slack = this.rng() * s * 0.8 * (1 - diff * 0.75) + 40 * (1 - diff) + (c.intro ? s * 0.4 : 0);
-    let gap = minGap + slack;
+    const slack = this.rng() * s * 0.67 * (1 - diff * 0.72) + 28 * (1 - diff) + (c.intro ? s * 0.32 : 0);
+    const room = needsBoss ? shrineX - end : Infinity;
+    let gap = Math.min(room, minGap + slack);
     // coins in big gaps (honest bait that builds a habit)
-    if (slack > 110 && this.rng() < 0.55) {
+    if (gap - minGap > 110 && this.rng() < 0.55) {
       const cx = end + this.settle(s) + 20, arc = this.rng() < 0.5;
       for (let i = 0; i < 5; i++) { const co = new Coin(this.w, cx + i * 14, arc ? 168 - Math.sin(i / 4 * Math.PI) * 30 : 168); co.trapType = 'coin'; this.w.obstacles.push(co); }
-      gap = Math.max(gap, this.settle(s) + 90 + maxLead + s * 0.3 + 12);
     }
     chunk.gap = gap; chunk.minGap = minGap; this.nextX = end + gap; this.prev = type;
-    void nextPreview;
+    if (needsBoss) this.nextX = Math.min(this.nextX, shrineX);
   }
   /** Validate the generated layout: every chunk must leave its successor at least minGap(prev,next). */
   validate() {
@@ -1759,13 +1844,16 @@ class InputManager {
       engine.audio.unlock();
       if (jumpKeys.includes(c)) { if (!ev.repeat) this.pressJump('key'); this.keyJump = true; this.syncHeld(); }
       else if (downKeys.includes(c)) { if (!ev.repeat) this.slideTap = true; this.keyDown = true; this.syncDown(); }
-      else if (c === 'KeyR') engine.restart();
+      else if (c === 'KeyR' && !ev.repeat && engine.state !== 'menu') engine.restart();
       else if (c === 'KeyP' || c === 'Escape') engine.togglePause();
       else if (c === 'KeyM') engine.toggleMute();
       else if (c === 'KeyN') engine.toggleMusic();
       else if (c === 'Backquote' || c === 'F2') { ev.preventDefault(); engine.debug.toggle(); }
       else if (c === 'KeyI' && engine.debug.on) engine.debug.toggleInvincible();
-      else if (c === 'Enter' && (engine.state === 'menu' || engine.state === 'over')) engine.start();
+      else if (c === 'Enter' && !ev.repeat && ev.target.tagName !== 'BUTTON') {
+        if (engine.state === 'over') engine.restart();
+        else if (engine.state === 'menu') engine.start();
+      }
     }, { passive: false });
     window.addEventListener('keyup', ev => {
       const c = ev.code; if (jumpKeys.includes(c)) { this.keyJump = false; this.syncHeld(); } else if (downKeys.includes(c)) { this.keyDown = false; this.syncDown(); }
@@ -1854,7 +1942,7 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast'), rotate: $('rotate') };
+    this.el = { menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
@@ -1875,18 +1963,30 @@ class UIManager {
     const focusMap = { menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
-  updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play'; this.el.touch.classList.toggle('on', on); this.el.rotate.hidden = !(on && innerHeight > innerWidth); }
+  updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play' && !this.e.paused; this.el.touch.classList.toggle('on', on); }
   refreshStats() {
     const sm = this.e.scores; this.$('mBest').textContent = sm.best; this.$('mDeaths').textContent = sm.deaths;
     this.$('bSound').textContent = 'SUARA: ' + (sm.muted ? 'OFF' : 'ON'); this.$('bMusic').textContent = 'MUSIK: ' + (sm.music ? 'ON' : 'OFF'); this.$('bMute').innerHTML = sm.muted ? '&times;' : '&#9834;';
     this.$('hBest').textContent = sm.best; this.$('hDeaths').textContent = sm.deaths;
     const saved = this.e.savedCheckpoint(); this.$('bContinue').hidden = !saved; if (saved) this.$('bContinue').textContent = 'LANJUT ' + Math.floor(saved.x / 10) + ' m';
     const ds = Daily.stats(); this.$('bDaily').textContent = 'HARIAN ' + Daily.label();
-    this.$('mDaily').textContent = ds.runs ? 'Hari ini: terjauh ' + ds.best + ' m · mati ' + ds.deaths + 'x · bos ' + ds.bosses + '/4' : 'Tantangan harian: lintasan sama untuk semua orang';
+    this.$('mDaily').textContent = ds.runs ? 'Hari ini: terjauh ' + ds.best + ' m · mati ' + ds.deaths + 'x · bos ' + Daily.bossText(ds.bosses) : 'Tantangan harian: lintasan sama untuk semua orang';
     this.$('hMode').hidden = !(this.e.world && this.e.world.daily);
     const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
   }
-  hud(score) { if (this.last.score !== score) { this.last.score = score; this.$('hScore').textContent = score; } }
+  hud(score) {
+    if (this.last.score !== score) { this.last.score = score; this.$('hScore').textContent = score; }
+    const m = Math.floor(this.e.world.player.x / 10);
+    if (this.last.m === m) return;
+    this.last.m = m;
+    const span = ZONE_LEN / 10, zone = Math.floor(m / span);
+    if (this.last.zone !== zone) {
+      this.last.zone = zone;
+      this.$('zoneName').textContent = BIOMES[zone % BIOMES.length].name;
+    }
+    this.$('distance').textContent = m + ' m';
+    this.$('routeFill').style.transform = 'scaleX(' + ((m % span) / span) + ')';
+  }
   toast(text, t = 1.4) { this.el.toast.textContent = text; this.el.toast.hidden = false; this.toastT = t; }
   tick(dt) { if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.hidden = true; } }
   gameOver(info) {
@@ -1894,7 +1994,7 @@ class UIManager {
     this.$('oBest').textContent = info.best; this.$('oDeaths').textContent = info.deaths; this.$('oNew').hidden = !info.newBest;
     const cp = info.cp; this.$('bRetry2').textContent = cp ? 'LANJUT ' + Math.floor(cp.x / 10) + ' m' : 'COBA LAGI'; this.$('bFresh').hidden = !cp;
     this.$('oHint').textContent = cp ? 'R atau Spasi: lanjut dari cek poin terakhir' : 'R atau Spasi buat langsung ulang';
-    this.$('oDaily').hidden = !info.daily; if (info.daily) { this.$('oDailyTitle').textContent = 'TANTANGAN HARIAN ' + Daily.label(); this.$('oShare').value = Daily.share(info.daily); }
+    this.$('oDaily').hidden = !info.daily; if (info.daily) { this.$('oDailyTitle').textContent = 'TANTANGAN HARIAN ' + info.daily.date.slice(5).split('-').reverse().join('/'); this.$('oShare').value = Daily.share(info.daily); }
     this.show('over');
   }
   copyShare() {
@@ -2050,18 +2150,27 @@ const SelfTest = {
       add('Jebakan beda tiap zona', bad === 0 && sigOk, bad + ' jebakan salah zona dari ' + total + ' chunk; jebakan khas muncul pertama di zonanya: ' + Object.entries(ZONE_SIGNATURE).map(([z, t]) => TRAP_NAMES[t] + '@' + (seenAt[t] !== undefined ? Math.round(seenAt[t] / 10) + 'm' : '—')).join(', ')); }
     // 7i. every boss can be beaten by reacting (jump low, slide high); doing nothing loses
     { const rows = []; let ok = true;
-      for (const b of BIOMES) for (const s of [140, 230, 320]) {
+      for (const b of BIOMES) for (const seed of [16, 31]) for (const s of [140, 230, 320]) {
         const zone = b.key, endX = 300 + s * 1.08 * bossDuration(zone, s) + 260; let boss; const setup = w => { boss = new Boss(w, 300, zone); w.obstacles.push(boss); };
-        const r = Sim.run(setup, [], { speed: s, endX, maxT: 60, botFrom: 0 }); const won = r.alive && (boss.st === 'down' || boss.st === 'done');
-        let bossIdle; const idle = Sim.run(w => { bossIdle = new Boss(w, 300, zone); w.obstacles.push(bossIdle); }, [], { speed: s, endX, maxT: 60 });
+        const r = Sim.run(setup, [], { seed, speed: s, endX, maxT: 60, botFrom: 0 }); const won = r.alive && (boss.st === 'down' || boss.st === 'done');
+        let bossIdle; const idle = Sim.run(w => { bossIdle = new Boss(w, 300, zone); w.obstacles.push(bossIdle); }, [], { seed, speed: s, endX, maxT: 60 });
         if (!won || idle.alive) { ok = false; rows.push(zone + '@' + s + (won ? '' : ' KALAH') + (idle.alive ? ' diam-lolos' : '')); }
-        else if (s === 140) rows.push(BOSS_DEFS[zone].name.toLowerCase() + ' ✓'); }
-      let nb = 0, spill = 0; const perZone = {};
-      for (let seed = 1; seed <= 20; seed++) { const w = new World(seed, { headless: true }); for (let k = 0; k < 250; k++) { w.player.x += 200; w.director.update(); }
-        const bz = w.director.chunks.filter(c => c.type === 'boss'); for (const c of bz) { nb++; const z = Math.floor(c.x / ZONE_LEN); perZone[z] = (perZone[z] || 0) + 1; if (c.end > (z + 1) * ZONE_LEN) spill++; } }
-      const everyZone = Object.keys(perZone).length >= 6 && Object.values(perZone).every(n => n === 20);
-      ok = ok && spill === 0 && everyZone;
-      add('Bos bisa dikalahkan', ok, rows.join(', ') + ' (3 kecepatan; diam = kalah); ' + nb + ' bos di 20 seed, tiap zona tepat 1 bos, ' + spill + ' melewati batas zona'); }
+        else if (s === 140 && seed === 16) rows.push(BOSS_DEFS[zone].name.toLowerCase() + ' ✓'); }
+      // Count as we generate: the director keeps only the last 40 chunks for debugging.
+      let nb = 0, spill = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        const w = new World(seed, { headless: true }), d = w.director, perZone = Array(10).fill(0);
+        while (d.nextX < 10 * ZONE_LEN) {
+          d.spawnChunk();
+          const c = d.chunks[d.chunks.length - 1];
+          if (c.type !== 'boss') continue;
+          const z = Math.floor(c.x / ZONE_LEN); nb++; perZone[z]++;
+          if (c.end > (z + 1) * ZONE_LEN || d.chunks[d.chunks.length - 2].type !== 'checkpoint') spill++;
+        }
+        if (!perZone.every(n => n === 1)) ok = false;
+      }
+      ok = ok && spill === 0;
+      add('Bos bisa dikalahkan', ok, rows.join(', ') + ' (2 pola, 3 kecepatan); ' + nb + ' bos di 20 seed, ' + spill + ' masalah batas zona atau cek poin'); }
     // 7j. daily challenge: date seed, same course for everyone regardless of habits, share text
     { const k1 = '2026-11-29', k2 = '2026-11-30'; const sig = (seed, habits) => { const w = new World(seed, { headless: true, habits }); for (let i = 0; i < 40; i++) { w.player.x += 250; w.director.update(); } return w.director.chunks.map(c => c.type + '@' + c.x.toFixed(1)).join('|'); };
       const greedy = { seen: { kodok: 9, jumpSpike: 9 }, coinSeen: 50, coinTaken: 50, jumps: 100, earlyJumps: 90, slides: 99, signsPassed: 9 };
@@ -2122,6 +2231,38 @@ const SelfTest = {
       add('Fisika independen frame-rate', dy < 0.01 && dx <= 1.2 * 140 / 30, 'puncak lompat 30/60/144fps+jitter beda ' + dy.toFixed(3) + 'px; posisi beda ≤' + dx.toFixed(1) + 'px (sisa akumulator)'); }
     // 14. particle pool bounded
     { const ps = new ParticleSystem(50); for (let i = 0; i < 500; i++) ps.spawn({ x: 0, y: 0, life: 5 }); add('Partikel terbatas (pool)', ps.pool.length === 50 && ps.count <= 50, ps.count + ' partikel aktif setelah 500 spawn (maks 50)'); }
+    // Regression: retry must preserve both the daily seed and the regular save.
+    { const e = window.NinjaSabar, cp = Store.get('ns_cp', null), st = Store.get('ns_daily', null);
+      if (e) {
+        try {
+          Store.set('ns_cp', { x: 2120, dir: {} });
+          e.startDaily(); const seed = e.world.seed, key = e.world.daily;
+          e.restart();
+          const ok = e.world.daily === key && e.world.seed === seed && e.savedCheckpoint() && e.savedCheckpoint().x === 2120;
+          add('Ulang harian sebelum cek poin', ok, 'mode, lintasan, dan simpanan biasa tetap sama');
+        } finally { Store.set('ns_cp', cp); Store.set('ns_daily', st); e.toMenu(); }
+      }
+    }
+    add('Jumlah bos setelah putaran pertama', !Daily.share({ best: 2500, deaths: 1, bosses: 5 }).includes('5/4')
+      && Daily.bossText(5).startsWith('5 '), Daily.bossText(5));
+    { const counts = [24, 30, 60, 90, 120, 144].map(fps => {
+        let n = 0; const recorder = { captureTime: 0, captureFrame() { n++; } };
+        for (let f = 0; f < fps; f++) GameEngine.prototype.captureRing.call(recorder, 1 / fps);
+        return n;
+      });
+      add('Kecepatan rekaman replay', counts.every(n => n === REPLAY_HZ), counts.join('/') + ' frame per detik');
+    }
+    { let lowest = Infinity;
+      for (let seed = 1; seed <= 40; seed++) {
+        const d = new World(seed, { headless: true }).director, types = new Set();
+        while (d.nextX < BIOMES.length * ZONE_LEN) {
+          d.spawnChunk(); const c = d.chunks[d.chunks.length - 1];
+          if (c.type !== 'boss' && c.type !== 'checkpoint') types.add(c.type);
+        }
+        lowest = Math.min(lowest, types.size);
+      }
+      add('Variasi putaran pertama', lowest >= 14, 'minimal ' + lowest + ' jenis jebakan dalam 40 lintasan');
+    }
     return R;
   }
 };
@@ -2135,7 +2276,7 @@ class GameEngine {
     this.particles = new ParticleSystem(380); this.ui = new UIManager(this); this.input = new InputManager(this); this.debug = new DebugManager(this);
     PixelRenderer.build(); this.state = 'menu'; this.paused = false; this.acc = 0; this.lastTs = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1;
     this.camX = 0; this.prevCam = 0; this.menuT = 0; this.overT = 0; this.ov = []; this.fixedSeed = null; this.lastCause = null; this.sameStreak = 0; this.msgRng = mulberry32(Date.now() & 0xffff);
-    this.cursedUi = false; this.ring = []; this.ringIdx = 0; this.ringN = 48; this.frameNo = 0; this.replayT = 0; this.ringCount = 0; this.bestAnnounced = false;
+    this.cursedUi = false; this.ring = []; this.ringIdx = 0; this.ringN = 48; this.replayT = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false;
     this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) });
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && !this.paused) this.togglePause(); });
@@ -2146,17 +2287,21 @@ class GameEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, 3), W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
     this.canvas.width = Math.round(W * dpr); this.canvas.height = Math.round(H * dpr);
     let scale = this.canvas.height / LOGIC_H, lw = Math.ceil(this.canvas.width / scale);
-    if (lw > 520) lw = 520; if (lw < 320) { lw = 320; scale = this.canvas.width / 320; }
+    // Shift the ninja left on narrow screens, preserving 248 px of forward visibility.
+    const minWidth = W < H ? 280 : 320;
+    this.playerSX = PLAYER_SX - (320 - minWidth);
+    if (lw > 520) lw = 520; if (lw < minWidth) { lw = minWidth; scale = this.canvas.width / lw; }
     if (lw * scale > this.canvas.width + 1) scale = this.canvas.width / lw;
     this.scale = scale; this.LW = lw; this.offX = Math.round((this.canvas.width - lw * scale) / 2); this.offY = Math.round((this.canvas.height - LOGIC_H * scale) / 2);
     this.buf.width = lw; this.buf.height = LOGIC_H; this.bctx.imageSmoothingEnabled = false; this.ctx.imageSmoothingEnabled = false;
-    this.ring = []; this.ringCount = 0; this.ui.updateTouch();
+    if (this.state === 'play') this.prevCam = this.camX = this.world.player.x - this.playerSX;
+    this.ui.updateTouch();
   }
   // ---- state transitions ----
   newWorld() {
     const seed = this.fixedSeed || ((Math.random() * 1e9) >>> 0);
     this.world = new World(seed, { habits: this.scores.habits, listener: (t, d) => this.onEvent(t, d) });
-    this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - PLAYER_SX; this.zoneIdx = 0; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
+    this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
   start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
   fresh() { if (this.world && this.world.daily) this.startDaily(); else this.start(); }
@@ -2164,10 +2309,10 @@ class GameEngine {
   startDaily() {
     this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key;
     const st = Daily.stats(); st.runs++; Daily.save(st);
-    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.zoneIdx = 0; this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
+    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
   }
-  restart() { const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.start(); }
+  restart() { const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.fresh(); }
   savedCheckpoint() { const cp = Store.get('ns_cp', null); return cp && cp.dir && typeof cp.x === 'number' ? cp : null; }
   continueSaved() { const cp = this.savedCheckpoint(); if (cp) this.resume(cp); else this.start(); }
   /** Rebuild the run from a checkpoint: same seed, director state restored, so the course after it is identical. */
@@ -2176,13 +2321,15 @@ class GameEngine {
     const w = new World(cp.seed, { habits: cp.habits, listener: (t, d) => this.onEvent(t, d) }); w.director.restore(cp.dir);
     w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.bonus = cp.bonus || 0; w.bossesBeaten = cp.bosses || 0; w.daily = cp.daily || null; w.checkpoint = cp;
     const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine);
-    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - PLAYER_SX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
+    this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
   }
   toMenu() { this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
     if (this.state !== 'play') return; this.paused = !this.paused; this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
-    this.input.keyJump = this.input.keyDown = false; this.input.syncHeld(); this.input.syncDown();
+    this.input.keyJump = this.input.keyDown = this.input.touchJump = this.input.touchDown = this.input.slideTap = false;
+    this.input.canvasPtrs.clear(); this.input.syncHeld(); this.input.syncDown();
+    this.world.input.jumpPressed = this.world.input.downTap = false;
   }
   toggleMusic() { this.scores.music = !this.scores.music; this.music.on = this.scores.music; this.scores.save(); this.ui.refreshStats(); this.audio.unlock(); }
   toggleMute() { this.scores.muted = !this.scores.muted; this.audio.muted = this.scores.muted; this.scores.save(); this.ui.refreshStats(); if (!this.audio.muted) { this.audio.unlock(); this.audio.play('ui'); } }
@@ -2207,7 +2354,7 @@ class GameEngine {
       case 'thudSmall': A.play('land'); break;
       case 'creak': A.tone && A.tone('sawtooth', 120, 80, 0.3, 0.12); break;
       case 'click': A.play('click'); break;
-      case 'checkpoint': [784, 988, 1175].forEach((f, i) => A.tone('triangle', f, f, 0.18, 0.2, i * 0.09)); if (!this.world.daily) Store.set('ns_cp', d.cp); this.ui.toast('CEK POIN ' + Math.floor(d.x / 10) + ' m TERSIMPAN', 1.6);
+      case 'checkpoint': [784, 988, 1175].forEach((f, i) => A.tone('triangle', f, f, 0.18, 0.2, i * 0.09)); if (!this.world.daily) Store.set('ns_cp', d.cp); this.ui.toast('CEK POIN ' + Math.floor(d.x / 10) + (w.daily ? ' m • HARIAN' : ' m TERSIMPAN'), 1.6);
         for (let i = 0; i < 18; i++) P.spawn({ x: d.x + 9, y: GY - 28, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.8, col: pick(Math.random, ['#f2b632', '#ffffff', '#d8342c']), size: 1, g: 160 }); break;
       case 'drum': A.play('drum'); this.shake = Math.max(this.shake, 2); break;
       case 'boing': A.play('bounce'); break;
@@ -2236,7 +2383,7 @@ class GameEngine {
     const H = sm.habits, RH = w.runHabits; for (const k of ['coinSeen', 'coinTaken', 'jumps', 'earlyJumps', 'slides', 'signsPassed']) H[k] = Math.min(5000, (H[k] || 0) + (RH[k] || 0));
     for (const k in RH.seen) H.seen[k] = (H.seen[k] || 0) + RH.seen[k]; H.deathsBy[d.cause] = (H.deathsBy[d.cause] || 0) + 1; sm.save();
     this.sameStreak = this.lastCause === d.cause ? this.sameStreak + 1 : 1; this.lastCause = d.cause;
-    let daily = null; if (w.daily) { daily = Daily.stats(); daily.deaths++; daily.best = Math.max(daily.best, distM); daily.bosses = Math.max(daily.bosses, w.bossesBeaten); Daily.save(daily); }
+    let daily = null; if (w.daily) { daily = Daily.stats(w.daily); daily.deaths++; daily.best = Math.max(daily.best, distM); daily.bosses = Math.max(daily.bosses, w.bossesBeaten); if (w.daily === Daily.key()) Daily.save(daily); }
     this.overInfo = { daily, cp: w.checkpoint || null, causeName: TRAP_NAMES[d.cause] || d.cause, score, best: sm.best, deaths: sm.deaths, newBest,
       msg: deathMessage({ cause: d.cause, deaths: sm.deaths, score, best: sm.best, prevBest, streakSame: this.sameStreak, isTouch: this.input.isTouch, distM }, this.msgRng) };
     this.ui.refreshStats(); this.replayT = 0;
@@ -2250,7 +2397,7 @@ class GameEngine {
     if (this.state === 'menu') { this.menuT += dt; w.input.jumpHeld = false; w.speed = 90; w.player.anim += dt * 0.7; w.player.x += 70 * dt; this.camX = w.player.x - this.LW * 0.3; this.prevCam = this.camX; this.particles.update(dt); }
     else if (this.state === 'play' && !this.paused) {
       this.input.feed(w); this.acc += dt; let n = 0;
-      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - PLAYER_SX; this.acc -= STEP; n++; if (w.dead) { this.acc = 0; break; } }
+      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if (w.dead) { this.acc = 0; break; } }
       this.particles.update(dt);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
       this.ui.hud(w.score);
@@ -2263,7 +2410,7 @@ class GameEngine {
     this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
     { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.toast('ZONA ' + (z + 1) + ': ' + BIOMES[z % BIOMES.length].name, 2.4); this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
-    this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1);
+    this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1, dt);
   }
   updateDeathAnim(dt) {
     const a = this.deathAnim; if (!a) return;
@@ -2291,7 +2438,7 @@ class GameEngine {
     for (let i = 0; i < keys.length - 1; i++) if (c >= keys[i][0] && c <= keys[i + 1][0]) { const t = (c - keys[i][0]) / Math.max(1e-6, keys[i + 1][0] - keys[i][0]); return { a: keys[i][1], b: keys[i + 1][1], t, c }; }
     return { a: 'day', b: 'day', t: 0, c };
   }
-  render(alpha) {
+  render(alpha, dt = 0) {
     const c = this.bctx, W = this.LW, w = this.world, r = this.r; this.ov.length = 0;
     let cam = this.state === 'play' ? lerp(this.prevCam, this.camX, clamp(alpha, 0, 1)) : this.camX;
     const sx = this.shake > 0 ? Math.round((Math.random() - .5) * this.shake) : 0, sy = this.shake > 0 ? Math.round((Math.random() - .5) * this.shake) : 0;
@@ -2315,7 +2462,7 @@ class GameEngine {
     for (let i = 0; i < 5; i++) { const cx = ((i * 211 - cam * 0.06 - tt * 3) % (W + 80) + W + 80) % (W + 80) - 40, cy = 18 + (i * 37) % 60; drawBgCloud(c, cx, cy, nightAmt); }
     // parallax strips
     const L = PixelRenderer.layers, strip = (img, f, y = 0) => { const off = ((cam * f) % SW + SW) % SW; for (let x = -off; x < W; x += SW) c.drawImage(img, Math.round(x), y); };
-    const bz = biomeAt(cam + PLAYER_SX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
+    const bz = biomeAt(cam + this.playerSX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
     const layer = (key, f) => { if (B0[key]) strip(B0[key], f); if (bz.blend > 0 && B1[key]) { c.globalAlpha = bz.blend; strip(B1[key], f); c.globalAlpha = 1; } };
     strip(L.far, 0.08); layer('hills', 0.18); layer('mid', 0.32); layer('front', 0.55);
     const tn = TINT[ph.a], tn2 = TINT[ph.b], ta = lerp(tn[0], tn2[0], ph.t); if (ta > 0.01) { c.globalAlpha = ta; c.fillStyle = ph.t < 0.5 ? tn[1] : tn2[1]; c.fillRect(0, 0, W, GY); c.globalAlpha = 1; }
@@ -2342,9 +2489,18 @@ class GameEngine {
     }
     if (this.debug.on) this.debug.drawBoxes(c, w, cam);
     // death replay ring capture
-    if (this.state === 'play' || (this.state === 'dying' && this.dieT < 0.45)) this.captureRing();
+    if ((this.state === 'play' && !this.paused) || (this.state === 'dying' && this.dieT < 0.45)) this.captureRing(dt);
     // blit to screen
     const ctx = this.ctx, S = this.scale; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0e0b16'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.offY > 0) {
+      const y = this.offY + Math.round(LOGIC_H * S), fade = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+      const edge = this.offY / this.canvas.height;
+      fade.addColorStop(0, '#100d20'); fade.addColorStop(edge, top);
+      fade.addColorStop(1 - edge, '#342134'); fade.addColorStop(1, '#100d20');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, this.canvas.width, this.offY);
+      ctx.fillRect(0, y, this.canvas.width, this.canvas.height - y);
+    }
     ctx.imageSmoothingEnabled = false; ctx.drawImage(this.buf, 0, 0, W, LOGIC_H, this.offX, this.offY + sy * 0, Math.round(W * S), Math.round(LOGIC_H * S));
     // crisp overlay text
     for (const t of this.ov) this.drawText(ctx, this.offX + t.x * S, this.offY + t.y * S, t.text, t.col, t.size * S, t.left);
@@ -2412,16 +2568,24 @@ class GameEngine {
     if (Math.random() < 0.08) { const sakura = Math.random() < 0.5; P.spawn({ screen: true, x: Math.random() * W + 40, y: -4, vx: -20 - Math.random() * 30, vy: 14 + Math.random() * 14, life: 6, col: sakura ? '#f7b6cc' : '#7fc05a', kind: 'leaf', spin: Math.random() * 6 }); }
     if (night > 0.4 && Math.random() < 0.05) P.spawn({ screen: true, x: Math.random() * W, y: 120 + Math.random() * 50, vx: (Math.random() - .5) * 10, vy: -4, life: 2.5, col: '#e8ff7a', size: 1, fade: true });
   }
-  captureRing() {
-    this.frameNo++; if (this.frameNo % 2) return; const W = this.LW >> 1, H = LOGIC_H >> 1;
+  captureRing(dt) {
+    // Use elapsed gameplay time so a 120 Hz display and a 30 Hz display replay at the same speed.
+    this.captureTime += dt;
+    while (this.captureTime + 1e-9 >= 1 / REPLAY_HZ) {
+      this.captureTime -= 1 / REPLAY_HZ;
+      this.captureFrame();
+    }
+  }
+  captureFrame() {
+    const W = this.LW >> 1, H = LOGIC_H >> 1;
     let cv = this.ring[this.ringIdx]; if (!cv || cv.width !== W) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; this.ring[this.ringIdx] = cv; }
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(this.buf, 0, 0, W, H); this.ringIdx = (this.ringIdx + 1) % this.ringN; this.ringCount = Math.min(this.ringN, this.ringCount + 1);
   }
   drawReplay(dt) {
     const out = document.getElementById('replay'); if (!out || !this.ringCount) return; const ctx = out.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    this.replayT += dt; const fps = 15, n = this.ringCount, total = n + 12; const f = Math.floor(this.replayT * fps) % total; const idx = Math.min(f, n - 1);
+    this.replayT += dt; const fps = REPLAY_HZ / 2, n = this.ringCount, total = n + 12; const f = Math.floor(this.replayT * fps) % total; const idx = Math.min(f, n - 1);
     const real = (this.ringIdx - n + idx + this.ringN) % this.ringN; const cv = this.ring[real]; if (!cv) return;
-    if (out.width !== cv.width) out.width = cv.width; out.height = cv.height; ctx.drawImage(cv, 0, 0);
+    if (out.width !== cv.width || out.height !== cv.height) { out.width = cv.width; out.height = cv.height; } ctx.drawImage(cv, 0, 0);
     if (f >= n - 4) { ctx.fillStyle = 'rgba(216,52,44,' + (0.25 + 0.25 * Math.sin(this.replayT * 20)) + ')'; ctx.fillRect(0, 0, out.width, out.height); }
     ctx.fillStyle = '#fff'; ctx.font = '8px "Press Start 2P", monospace'; ctx.fillText('x0.5', 4, 12);
   }
