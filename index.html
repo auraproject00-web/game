@@ -372,6 +372,13 @@ const SPR_SRC = {
   headDead: [
     '................', '.....kkkkkk.....', '..g.kBBBBBBk....', '..gkbBbbbbbbk...', '...kRrrrrrrrk...',
     '...kbkskkskbk...', '...kbskskskbk...', '...kbbbbbbbbk...', '....kbbbbbbk....'],
+  strideA: ['.....kBbbbk.....','....kbBbbbksk...','....kbBbbbk.....','.....kRryRk.....','....kbbkkbk.....','...kbkk..kbbk...','..kBk.....kkkk..'],
+  liftA:   ['.....kBbbbk.....','...skbBbbbk.....','....kbBbbbk.....','.....kRryRk.....','.....kkbbBbk....','.....kbk..kk....','....kkk.........'],
+  strideB: ['.....kBbbbk.....','...skbBbbbk.....','....kbBbbbk.....','.....kRryRk.....','.....kbkkbbk....','...kbbk..kbk....','...kk.....kBk...'],
+  liftB:   ['.....kBbbbk.....','....kbBbbbksk...','....kbBbbbk.....','.....kRryRk.....','...kBbbkkbk.....','...kk...kbk.....','........kkk.....'],
+  launch:  ['.....kBbbbk.ks..','...kkbBbbbbkk...','..skbBbbbbk.....','.....kRryRk.....','....kbkkbbbk....','...kbk....kk....','...kk...........'],
+  tuck:    ['....kbBbbbk.....','...kBbbbbkbk....','...kbRrykBbk....','....kkbbsbk.....','.....kkkkk......','................','................'],
+  land:    ['...skbBbbbkks...','....kRryRk......','...kbbkkbbbk....','..kkk....kkk....'],
   runA: ['.....kBbbbk.....', '....kbBbbbbsk...', '....kbBbbbk.....', '.....kRrRk......', '....kbk.kbk.....', '...kbk...kbk....', '...kk.....kk....'],
   runB: ['.....kBbbbk.....', '....kbBbbbk.....', '....kbsBbbk.....', '.....kRrRk......', '.....kbbk.......', '.....kbkbk......', '.....kk.kk......'],
   runC: ['.....kBbbbk.....', '...skbBbbbk.....', '....kbBbbbk.....', '.....kRrRk......', '.....kbkbk......', '....kbk..kbk....', '....kk....kk....'],
@@ -424,7 +431,7 @@ const PixelRenderer = {
     const ninja = (head, body, rc) => mk([...head, ...body], PAL, false, rc);
     const purple = { b: 'p', B: 'P', r: 'W', R: 'G', g: 'G' };
     const burnt = { b: 'k', B: 'G', r: 'G', R: 'k', s: 'G', g: 'k', S: 'k' };
-    ['runA', 'runB', 'runC', 'runD', 'jump', 'fall'].forEach(k => {
+    ['runA', 'runB', 'runC', 'runD', 'jump', 'fall', 'strideA', 'liftA', 'strideB', 'liftB', 'launch', 'tuck', 'land'].forEach(k => {
       sp['n_' + k] = ninja(S.head, S[k]); sp['nw_' + k] = ninja(S.headWow, S[k]);
       sp['e_' + k] = ninja(S.head, S[k], purple);
     });
@@ -1548,7 +1555,7 @@ class Boss extends Ob {
         }
       }
     }
-    if (this.st !== 'down') { r.label(this.bx + 15, top - 14, this.def.name, '#ffe08a', 3.6); r.px(this.bx - 6, top - 9, 42, 4, '#1a1423'); r.px(this.bx - 5, top - 8, Math.round(40 * this.hp / this.hpMax), 2, '#d8342c'); }
+    if (this.st !== 'down') { if (this.st !== 'intro') r.label(this.bx + 15, top - 14, this.def.name, '#ffe08a', 3.6); r.px(this.bx - 6, top - 9, 42, 4, '#1a1423'); r.px(this.bx - 5, top - 8, Math.round(40 * this.hp / this.hpMax), 2, '#d8342c'); }
     else r.label(this.bx + 15, top - 12, this.stT < 0.8 ? 'AMPUN!' : 'KABUR~', '#ffffff', 5);
   }
 }
@@ -1816,8 +1823,14 @@ const CollisionSystem = {
 class ParticleSystem {
   constructor(max = 360) { this.pool = []; for (let i = 0; i < max; i++) this.pool.push({ on: false }); this.cursor = 0; }
   spawn(o) {
-    for (let k = 0; k < this.pool.length; k++) { const i = (this.cursor + k) % this.pool.length; if (!this.pool[i].on) { this.cursor = i + 1; return Object.assign(this.pool[i], { on: true, vx: 0, vy: 0, g: 0, life: 0.5, t: 0, size: 1, col: '#fff', screen: false, spin: 0, kind: 'sq' }, o); } }
-    const p = this.pool[this.cursor % this.pool.length]; this.cursor++; return Object.assign(p, { on: true, t: 0, g: 0, spin: 0, kind: 'sq', screen: false }, o);
+    // Recycled impact particles must not inherit a floating score or a glow.
+    const base = { on: true, vx: 0, vy: 0, g: 0, life: 0.5, t: 0, size: 1, col: '#fff', screen: false,
+      spin: 0, kind: 'sq', text: null, tcol: null, fade: false, grow: false };
+    for (let k = 0; k < this.pool.length; k++) {
+      const i = (this.cursor + k) % this.pool.length;
+      if (!this.pool[i].on) { this.cursor = i + 1; return Object.assign(this.pool[i], base, o); }
+    }
+    return Object.assign(this.pool[this.cursor++ % this.pool.length], base, o);
   }
   clear() { for (const p of this.pool) p.on = false; }
   get count() { let n = 0; for (const p of this.pool) if (p.on) n++; return n; }
@@ -2263,9 +2276,191 @@ const SelfTest = {
       }
       add('Variasi putaran pertama', lowest >= 14, 'minimal ' + lowest + ' jenis jebakan dalam 40 lintasan');
     }
+    { const traps = [...BASICS, ...INTRO_ORDER, ...BIOMES.map(b => 'boss_' + b.key)];
+      const missing = traps.filter(key => !IMPACTS[key]);
+      const frames = [...RUN_CYCLE, 'launch', 'tuck', 'land', 'jump', 'fall'];
+      const artwork = frames.every(pose => ['n_', 'nw_'].every(prefix => PixelRenderer.sprites[prefix + pose]));
+      add('Pose ninja dan efek benturan', artwork && !missing.length, frames.length + ' pose, ' + (traps.length - missing.length) + ' efek tersedia');
+    }
+    { const particle = new ParticleSystem(1);
+      particle.spawn({ x: 0, y: 0, text: '+10', fade: true, grow: true });
+      const recycled = particle.spawn({ x: 4, y: 2 });
+      add('Daur ulang partikel', !recycled.text && !recycled.fade && !recycled.grow, 'efek benturan tidak membawa teks skor sebelumnya');
+    }
     return R;
   }
 };
+
+// Motion cues are rendered from the simulation clock. They never consume the course RNG.
+const RUN_CYCLE = ['runA', 'strideA', 'runB', 'liftA', 'runC', 'strideB', 'runD', 'liftB'];
+const ZONE_ART = {
+  desa:    { accent: '#c5ed84', ink: '#29443a', sun: '#cf553c', motif: 'leaf' },
+  matsuri: { accent: '#ffcc61', ink: '#581c37', sun: '#ee4637', motif: 'spark' },
+  salju:   { accent: '#a2f1ff', ink: '#213458', sun: '#5784cd', motif: 'snow' },
+  pantai:  { accent: '#7ff5df', ink: '#143854', sun: '#fa8154', motif: 'wave' }
+};
+function motif(c, kind, x, y, color, phase) {
+  x = Math.round(x); y = Math.round(y); c.fillStyle = color;
+  if (kind === 'leaf' || kind === 'feather') {
+    const dir = Math.sin(phase) > 0 ? 1 : -1;
+    c.fillRect(x - 1, y, 3, 2); c.fillRect(x + dir, y - 1, 2, 1); c.fillRect(x - 2 * dir, y + 2, 1, 1);
+    if (kind === 'feather') c.fillRect(x + dir * 2, y - 3, 2, 2);
+  } else if (kind === 'wave') {
+    c.fillRect(x - 3, y, 3, 1); c.fillRect(x, y - 1, 3, 1); c.fillRect(x + 2, y - 2, 1, 1);
+  } else if (kind === 'coin') {
+    const w = 1 + Math.round(Math.abs(Math.sin(phase)) * 2);
+    c.fillRect(x - w, y - 2, w * 2, 4); c.fillStyle = '#fff5b0'; c.fillRect(x - w, y - 2, 1, 3);
+  } else {
+    const size = kind === 'snow' ? 2 : 1 + Math.round(Math.abs(Math.sin(phase)) * 2);
+    c.fillRect(x - size, y, 2 * size + 1, 1); c.fillRect(x, y - size, 1, 2 * size + 1);
+    if (kind === 'snow') for (const dx of [-1, 1]) for (const dy of [-1, 1]) c.fillRect(x + dx, y + dy, 1, 1);
+  }
+}
+const IMPACTS = {
+  spike:      ['cut', '#ffcf66', 'NYESS!'],     jumpSpike: ['cut', '#ffa574', 'JLEB!'],
+  lantern:    ['dust', '#ebdbb8', 'DUK!'],      branch: ['leaf', '#bfe985', 'PLAK!'],
+  expandPit:  ['fall', '#deb58c', 'AAAA!'],     crate: ['dust', '#f3b76f', 'GEPENG!'],
+  bamboo:     ['leaf', '#9dda61', 'KRAK!'],     fakeCoin: ['coin', '#ffba30', 'ZONK!'],
+  sign:       ['wood', '#f5ca83', 'KETIPU!'],   chicken: ['feather', '#fff3db', 'KUKURUYUK!'],
+  cloud:      ['mist', '#eef8ff', 'PUF!'],      fakeGround: ['fall', '#cd9461', 'AMBLES!'],
+  shuriken:   ['cut', '#bbdfff', 'SRET!'],      samurai: ['cut', '#fff3bc', 'SLASH!'],
+  platform:   ['fall', '#adc3e1', 'LEWAT!'],    sneaky: ['mist', '#dfb1ff', 'POF!'],
+  victory:    ['spark', '#ffe986', 'PRANK!'],   delayed: ['cut', '#e5a85f', 'TELAT!'],
+  bridge:     ['fall', '#f3b879', 'PUTUS!'],    kitsune: ['mist', '#c599ff', 'KON KON!'],
+  kodok:      ['wave', '#8ddd71', 'SLURP!'],    taiko: ['beat', '#ffce79', 'DUNG!'],
+  petasan:    ['spark', '#ff9053', 'DUAR!'],    bolaSalju: ['snow', '#c3eeff', 'BRR!'],
+  ombak:      ['wave', '#7ce4ff', 'BYUR!'],     boss_desa: ['leaf', '#cfed65', 'BUG!'],
+  boss_matsuri: ['spark', '#ff9756', 'BOOM!'],   boss_salju: ['snow', '#a9f2ff', 'BEKU!'],
+  boss_pantai: ['wave', '#c5adff', 'BLUP!'],    pit: ['fall', '#dab887', 'AAAA!']
+};
+function drawImpact(c, a, cam, elapsed, reduced) {
+  const [kind, color] = a.effect, t = clamp(elapsed / 0.66, 0, 1);
+  if (t >= 1 || reduced) return;
+  const x = Math.round(a.startX - cam), y = Math.min(GY - 4, Math.round(a.startY - 7));
+  c.save(); c.translate(x, y);
+  const radius = Math.round(7 + 28 * (1 - (1 - t) ** 3));
+  c.globalAlpha = Math.min(1, (1 - t) * 2);
+  if (kind === 'cut') {
+    for (const dir of [-1, 1]) for (let i = -radius; i <= radius; i++) {
+      c.fillStyle = dir === 1 ? color : '#fff6dd';
+      c.fillRect(i, Math.round(-dir * i * 0.72), 2, Math.abs(i) < radius / 2 ? 2 : 1);
+    }
+  } else if (kind === 'beat' || kind === 'wave' || kind === 'fall') {
+    for (let j = 0; j < 2; j++) {
+      const r = radius - j * 6; c.fillStyle = j ? '#ffffff' : color;
+      for (let i = 0; i < 64; i++) {
+        const theta = i * Math.PI / 32;
+        c.fillRect(Math.round(Math.cos(theta) * r), Math.round(Math.sin(theta) * r * (kind === 'beat' ? 1 : 0.22)), 2, 1);
+      }
+    }
+  } else if (kind === 'mist' || kind === 'dust') {
+    for (let i = 0; i < 7; i++) {
+      const k = i * 2.4, r = Math.max(1, Math.round(7 * (1 - t)));
+      drawDisc(c, Math.round(Math.cos(k) * radius * 0.75), Math.round(-Math.abs(Math.sin(k)) * radius * 0.6), r, color, '#847da0');
+    }
+  }
+  for (let i = 0; i < 13; i++) {
+    const k = 2.4 * i, v = (i % 5 + 3) * 0.23;
+    const dx = Math.round(Math.cos(k) * radius * v);
+    const dy = Math.round(-Math.abs(Math.sin(k)) * radius * v + t * t * 34 - 3);
+    const col = i % 4 ? color : '#fff8e1';
+    if (['snow', 'coin', 'feather', 'wave', 'leaf', 'spark'].includes(kind)) motif(c, kind, dx, dy, col, k + t * 8);
+    else { c.fillStyle = col; c.fillRect(dx, dy, kind === 'wood' || kind === 'fall' ? 5 : 2, 2); }
+  }
+  c.restore();
+}
+
+// Four-bit rows keep the banners readable at native resolution and in the replay.
+const TITLE_FONT = {
+  A:'699f99', B:'e9e99e', C:'788887', D:'e9999e', E:'f8e88f', F:'f8e888',
+  G:'788b97', H:'999f99', I:'f6666f', J:'711196', K:'9acaa9', L:'88888f',
+  M:'9ff999', N:'9ddbb9', O:'699996', P:'e99e88', Q:'6999b7', R:'e99ea9',
+  S:'78611e', T:'f66666', U:'999996', V:'999966', W:'999ff9', X:'996699',
+  Y:'996666', Z:'f1248f', ' ':'000000', '-':'000f00', '/':'112448',
+  0:'699996', 1:'262227', 2:'69168f', 3:'e1611e', 4:'999f11',
+  5:'f8e11e', 6:'68e996', 7:'f11244', 8:'696996', 9:'699716'
+};
+function bannerText(c, text, x, y, scale, col) {
+  c.fillStyle = col;
+  let left = Math.round(x - (5 * text.length - 1) * scale / 2);
+  for (const ch of text) {
+    const rows = TITLE_FONT[ch] || TITLE_FONT[' '];
+    for (let j = 0; j < rows.length; j++) {
+      const bits = parseInt(rows[j], 16);
+      for (let i = 0; i < 4; i++) if (bits & (8 >> i)) c.fillRect(left + i * scale, y + j * scale, scale, scale);
+    }
+    left += 5 * scale;
+  }
+}
+
+// Paint the encounter in the sky, behind the ninja and obstacles.
+function drawEncounter(c, width, world, reduced) {
+  const boss = world.activeBoss, intro = boss && boss.st === 'intro';
+  const z = Math.floor(world.player.x / ZONE_LEN), local = world.player.x - z * ZONE_LEN;
+  const zone = BIOMES[z % BIOMES.length], style = ZONE_ART[zone.key];
+  const progress = intro ? boss.stT / BOSS_INTRO : local / (world.speed * 1.42);
+  if (!intro && (!z || progress > 1 || boss)) return;
+  const t = clamp(progress, 0, 1), hold = clamp(Math.min(t / 0.15, (1 - t) / 0.16), 0, 1);
+  if (hold <= 0) return;
+  const offset = reduced ? 0 : Math.round((1 - hold) ** 2 * (t < 0.5 ? -1 : 1) * width);
+  const cx = Math.round(width / 2) + offset, cy = intro ? 67 : 62;
+  const half = intro ? 115 : 105, h = intro ? 25 : 17;
+  c.save();
+  if (intro && !reduced) {
+    c.fillStyle = 'rgba(15,10,30,' + 0.23 * hold + ')'; c.fillRect(0, 0, width, GY - 36);
+    const bar = Math.round(hold * 9); c.fillStyle = '#100d1a';
+    c.fillRect(0, 0, width, bar); c.fillRect(0, LOGIC_H - bar, width, bar);
+  }
+  if (!reduced) for (let i = 0; i < 20; i++) {
+    const x = (i * 71 + width * 2 - t * (intro ? 240 : 120)) % (width + 50) - 20;
+    const y = 30 + (i * 23) % 77 + Math.sin(t * 5 + i) * 4;
+    if (intro) { c.fillStyle = i % 2 ? style.accent : '#fff4d2'; c.fillRect(Math.round(x), Math.round(y), 6 + (i % 5) * 5, 1); }
+    else motif(c, style.motif, x, y, i % 3 ? style.accent : '#ffffff', t * 5 + i);
+  }
+  c.translate(cx, cy);
+  // Jagged ink edges and a gold keyline.
+  for (let j = -h; j <= h; j++) {
+    const ext = (Math.abs(j * 47) % 11), tilt = Math.round(-j * 0.52);
+    const start = -half + tilt - ext, len = 2 * half + ext + Math.abs(j * 3) % 13;
+    c.fillStyle = Math.abs(j) === h ? style.accent : '#120f20';
+    c.fillRect(start, j, len, 1);
+    c.fillStyle = style.ink; c.fillRect(start, j, (intro ? 66 : 36) + ext, 1);
+    if (j % 4 === 0) { c.fillStyle = style.accent; c.fillRect(start + len + 3, j, ext, 1); }
+  }
+  if (intro) {
+    const bx = -half + 32;
+    drawDisc(c, bx, 0, 27, style.sun, style.accent);
+    c.save(); c.translate(bx, 0); c.scale(1.5, 1.5);
+    const portrait = { px(x, y, w, h, col) {
+      c.fillStyle = col; c.fillRect(Math.round(x - 14), Math.round(y - GY + (zone.key === 'salju' ? 25 : 17)), w, h);
+    }};
+    drawBoss(portrait, zone.key, 0, reduced ? 0 : boss.stT * 2, 0, 0, 'intro');
+    c.restore();
+  } else {
+    drawDisc(c, -half + 17, 0, 12, style.sun, style.accent);
+    c.save(); c.translate(-half + 17, 0); c.fillStyle = '#fff9d6';
+    if (zone.key === 'matsuri') {
+      c.fillRect(-4, -8, 8, 2); c.fillRect(-5, -5, 10, 10);
+      c.fillRect(-4, 6, 8, 1); c.fillRect(-1, 7, 2, 2);
+      c.fillStyle = style.sun; for (const y of [-3, 0, 3]) c.fillRect(-5, y, 10, 1);
+    } else if (zone.key === 'salju') {
+      for (let i = 0; i < 6; i++) {
+        c.fillRect(-1, -8, 2, 8); c.fillRect(-3, -6, 6, 1); c.rotate(Math.PI / 3);
+      }
+    } else if (zone.key === 'pantai') {
+      for (let i = -7; i <= 7; i++) for (const y of [-4, 0, 4])
+        c.fillRect(i, y + Math.round(Math.sin(i * 0.5 + (reduced ? 0 : t * 6)) * 1.2), 1, 2);
+    } else {
+      for (let i = 0; i < 3; i++) { c.fillRect(-6 + 4 * i, -6 + 3 * i, 6, 4); c.fillRect(-2 + 4 * i, -8 + 3 * i, 2, 2); }
+      c.fillRect(-7, 5, 14, 1);
+    }
+    c.restore();
+  }
+  const textX = intro ? 30 : 18, number = String(z + 1).padStart(2, '0');
+  bannerText(c, (intro ? 'BOS / ' : 'ZONA / ') + number, textX, intro ? -14 : -11, 1, style.accent);
+  bannerText(c, intro ? boss.def.name : zone.name, textX, intro ? -1 : -2, 2, '#fff7dc');
+  c.restore();
+}
 
 // ---------------- GameEngine ----------------
 class GameEngine {
@@ -2276,6 +2471,7 @@ class GameEngine {
     this.particles = new ParticleSystem(380); this.ui = new UIManager(this); this.input = new InputManager(this); this.debug = new DebugManager(this);
     PixelRenderer.build(); this.state = 'menu'; this.paused = false; this.acc = 0; this.lastTs = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1;
     this.camX = 0; this.prevCam = 0; this.menuT = 0; this.overT = 0; this.ov = []; this.fixedSeed = null; this.lastCause = null; this.sameStreak = 0; this.msgRng = mulberry32(Date.now() & 0xffff);
+    this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.cursedUi = false; this.ring = []; this.ringIdx = 0; this.ringN = 48; this.replayT = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false;
     this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) });
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
@@ -2358,7 +2554,7 @@ class GameEngine {
         for (let i = 0; i < 18; i++) P.spawn({ x: d.x + 9, y: GY - 28, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.8, col: pick(Math.random, ['#f2b632', '#ffffff', '#d8342c']), size: 1, g: 160 }); break;
       case 'drum': A.play('drum'); this.shake = Math.max(this.shake, 2); break;
       case 'boing': A.play('bounce'); break;
-      case 'bossIn': A.play('bossIn'); this.shake = Math.max(this.shake, 4); this.ui.toast('BOS: ' + d.name + '!', 2); break;
+      case 'bossIn': A.play('bossIn'); this.shake = Math.max(this.shake, 4); this.ui.el.toast.hidden = true; this.ui.toastT = 0; break;
       case 'bossAtk': A.play('throw'); break;
       case 'bossDown': A.play('best'); this.ui.toast(d.name + ' KABUR! +200', 2); this.floatText(d.x, GY - 50, '+200', '#ffe08a');
         for (let i = 0; i < 30; i++) P.spawn({ x: d.x, y: GY - 30, vx: (Math.random() - .5) * 160, vy: -60 - Math.random() * 100, life: 1.2, col: pick(Math.random, ['#f2b632', '#d8342c', '#5fbf6a', '#9fd6ff', '#ffffff']), size: 1, kind: 'leaf', g: 140, spin: Math.random() * 6 }); break;
@@ -2376,7 +2572,9 @@ class GameEngine {
   floatText(x, y, text, col) { this.particles.spawn({ x, y, vy: -30, life: 0.7, col: 'rgba(0,0,0,0)', size: 0, text, tcol: col }); }
   onDeath(d, silent) {
     const w = this.world, sm = this.scores, score = w.score, distM = Math.floor(w.player.x / 10);
-    this.state = 'dying'; this.dieT = 0; this.hitstop = silent ? 0 : 0.11; this.shake = 5; this.deathAnim = { type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
+    this.state = 'dying'; this.dieT = 0; this.hitstop = silent ? 0 : 0.11; this.shake = 5; this.deathAnim = {
+      startX: w.player.x, startY: w.player.y, effect: IMPACTS[d.cause] || IMPACTS.spike,
+      type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
     if (!silent) { this.audio.play(d.anim === 'burnt' ? 'explode' : 'hit'); this.audio.play('death'); }
     sm.deaths++; const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
     // persist habits learned this run (Trap Director reads them next run)
@@ -2387,7 +2585,13 @@ class GameEngine {
     this.overInfo = { daily, cp: w.checkpoint || null, causeName: TRAP_NAMES[d.cause] || d.cause, score, best: sm.best, deaths: sm.deaths, newBest,
       msg: deathMessage({ cause: d.cause, deaths: sm.deaths, score, best: sm.best, prevBest, streakSame: this.sameStreak, isTouch: this.input.isTouch, distM }, this.msgRng) };
     this.ui.refreshStats(); this.replayT = 0;
-    for (let i = 0; i < 8; i++) this.particles.spawn({ x: w.player.x, y: w.player.y - 8, vx: (Math.random() - .5) * 160, vy: -Math.random() * 140, life: 0.6, col: '#ffffff', size: 2, fade: true, g: 300 });
+    const [kind, color] = this.deathAnim.effect;
+    const count = this.reduced ? 4 : 14;
+    for (let i = 0; i < count; i++) {
+      this.particles.spawn({ x: w.player.x, y: Math.min(GY - 3, w.player.y - 8), vx: (Math.random() - 0.5) * 145,
+        vy: -Math.random() * 136, life: 0.55 + Math.random() * 0.32, col: i % 4 ? color : '#fff9d3',
+        size: 1 + i % 3, kind: kind === 'leaf' || kind === 'feather' ? 'leaf' : 'sq', fade: true, g: 300 });
+    }
   }
   // ---- main loop ----
   frame(ts) {
@@ -2408,7 +2612,7 @@ class GameEngine {
       if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; this.ui.gameOver(this.overInfo); }
     } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); this.drawReplay(dt); }
     this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
-    { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.toast('ZONA ' + (z + 1) + ': ' + BIOMES[z % BIOMES.length].name, 2.4); this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
+    { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.el.toast.hidden = true; this.ui.toastT = 0; this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
     this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1, dt);
   }
@@ -2441,7 +2645,7 @@ class GameEngine {
   render(alpha, dt = 0) {
     const c = this.bctx, W = this.LW, w = this.world, r = this.r; this.ov.length = 0;
     let cam = this.state === 'play' ? lerp(this.prevCam, this.camX, clamp(alpha, 0, 1)) : this.camX;
-    const sx = this.shake > 0 ? Math.round((Math.random() - .5) * this.shake) : 0, sy = this.shake > 0 ? Math.round((Math.random() - .5) * this.shake) : 0;
+    const sx = !this.reduced && this.shake > 0 ? Math.round((Math.random() - .5) * this.shake) : 0;
     cam = Math.round(cam) + sx; r.cam = cam;
     const SKY = { day: ['#4f98e0', '#86c2ee', '#d4ecf6'], sunset: ['#38377a', '#c85a7a', '#f6b25a'], night: ['#090c26', '#18204c', '#2b3366'], dawn: ['#46568f', '#d898a0', '#f6d6a0'] };
     const TINT = { day: [0, '#000000'], sunset: [0.14, '#ff7a3a'], night: [0.46, '#14205a'], dawn: [0.12, '#ffaa96'] };
@@ -2472,6 +2676,8 @@ class GameEngine {
     emis('midE', 0.32); emis('frontE', 0.55);
     // ground
     this.drawGround(c, cam, W, w);
+    // The panorama is behind the action, even during a high double jump.
+    if (this.state === 'play') drawEncounter(c, W, w, this.reduced);
     // obstacles
     for (const o of w.obstacles) { const rx = o.right(); if (rx < cam - 20 || o.x > cam + W + 60) continue; o.draw(r); }
     // player
@@ -2481,12 +2687,13 @@ class GameEngine {
     if (ta > 0.01) { c.globalAlpha = ta * 0.45; c.fillStyle = ph.t < 0.5 ? tn[1] : tn2[1]; c.fillRect(0, 0, W, LOGIC_H); c.globalAlpha = 1; }
     if (nightAmt > 0.3) { const px = w.player.x - cam; const g = c.createRadialGradient(px, GY - 10, 4, px, GY - 10, 70); g.addColorStop(0, 'rgba(255,220,150,' + (0.16 * nightAmt) + ')'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(px - 70, GY - 80, 140, 140); }
     // ambient leaves / fireflies
-    this.ambient(cam, W, nightAmt);
+    if (!this.paused && !this.reduced && (this.state === 'play' || this.state === 'menu')) this.ambient(cam, W, nightAmt);
     if (w.curseT > 0 && this.state === 'play') {
       c.globalAlpha = 0.18 + 0.06 * Math.sin(performance.now() / 120); c.fillStyle = '#7a2ad8'; c.fillRect(0, 0, W, 6); c.fillRect(0, LOGIC_H - 6, W, 6); c.fillRect(0, 0, 6, LOGIC_H); c.fillRect(W - 6, 0, 6, LOGIC_H); c.globalAlpha = 1;
       const px = Math.round(w.player.x - cam), py = Math.round(w.player.y) - 22, a = performance.now() / 90; for (let i = 0; i < 3; i++) { c.fillStyle = '#c9a0ff'; c.fillRect(px + Math.round(Math.cos(a + i * 2.1) * 5), py + Math.round(Math.sin(a + i * 2.1) * 2), 2, 2); }
       r.label(cam + W / 2, 40, 'KONTROL TERBALIK!', '#c9a0ff', 6);
     }
+    if (this.state === 'dying') drawImpact(c, this.deathAnim, cam, this.dieT, this.reduced);
     if (this.debug.on) this.debug.drawBoxes(c, w, cam);
     // death replay ring capture
     if ((this.state === 'play' && !this.paused) || (this.state === 'dying' && this.dieT < 0.45)) this.captureRing(dt);
@@ -2501,11 +2708,15 @@ class GameEngine {
       ctx.fillRect(0, 0, this.canvas.width, this.offY);
       ctx.fillRect(0, y, this.canvas.width, this.canvas.height - y);
     }
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(this.buf, 0, 0, W, LOGIC_H, this.offX, this.offY + sy * 0, Math.round(W * S), Math.round(LOGIC_H * S));
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(this.buf, 0, 0, W, LOGIC_H, this.offX, this.offY, Math.round(W * S), Math.round(LOGIC_H * S));
     // crisp overlay text
     for (const t of this.ov) this.drawText(ctx, this.offX + t.x * S, this.offY + t.y * S, t.text, t.col, t.size * S, t.left);
     for (const p of this.particles.pool) if (p.on && p.text) this.drawText(ctx, this.offX + (p.x - cam) * S, this.offY + p.y * S, p.text, p.tcol, 4 * S);
-    if (this.state === 'dying' && this.dieT > 0.1 && this.deathAnim) { const a = this.deathAnim, txt = { fall: 'AAAAA~', burnt: 'DUAR!', flat: 'GEPENG', pierce: 'ADUH!!', launch: 'WADUH!' }[a.type] || 'WADUH!'; this.drawText(ctx, this.offX + (a.x - cam) * S, this.offY + Math.min(150, a.y - 30) * S, txt, '#ffffff', 6 * S); }
+    if (this.state === 'dying' && this.dieT > 0.1 && this.deathAnim) {
+      const a = this.deathAnim, [, ink, word] = a.effect;
+      const dx = clamp(a.startX - cam, 46, W - 46), dy = clamp(a.startY - 43 - this.dieT * 11, 35, 137);
+      this.drawText(ctx, this.offX + dx * S, this.offY + dy * S, word, ink, 7 * S);
+    }
     if (this.state === 'menu') this.drawText(ctx, this.canvas.width / 2, this.offY + 205 * S, 'v1 · tekan MULAI', 'rgba(244,233,208,.6)', 3.2 * S);
   }
   drawText(ctx, x, y, text, col, size, left) {
@@ -2537,19 +2748,47 @@ class GameEngine {
     const sx = Math.round(x - cam), sy = Math.round(y);
     // shadow
     if (w.solidAt(p.x)) { const hgt = clamp((GY - y) / 60, 0, 1); c.fillStyle = 'rgba(0,0,0,0.25)'; const sw = Math.round(10 - hgt * 5); c.fillRect(sx - (sw >> 1), GY, sw, 1); }
-    let key; const pre = p.wowT > 0 ? 'nw_' : 'n_';
-    if (p.sliding) { c.drawImage(S.n_slide, sx - 9, sy - 9); this.drawBand(c, sx - 3, sy - 7, 1); return; }
-    if (!p.onGround) key = pre + (p.vy < 60 ? 'jump' : 'fall');
-    else { const f = Math.floor(p.anim * 10) % 4; key = pre + ['runA', 'runB', 'runC', 'runD'][f]; }
-    const bob = p.onGround && (Math.floor(p.anim * 10) % 2) ? 1 : 0, squash = p.landT > 0.06 ? 1 : 0;
-    const spr = S[key]; if (squash) c.drawImage(spr, sx - 9, sy - 15, 18, 15); else c.drawImage(spr, sx - 8, sy - 16 - bob);
-    this.drawBand(c, sx - 5, sy - 12 - bob + squash, 0);
-    if (p.jumps === 2 && !p.onGround && p.airT < 0.25) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(sx - 6, sy + 1, 12, 1); }
+    const pre = p.wowT > 0 ? 'nw_' : 'n_', moving = !this.reduced;
+    if (p.sliding) {
+      if (moving) for (let i = 0; i < 4; i++) {
+        const phase = (p.slideT * 4 + i * 0.23) % 1;
+        c.fillStyle = i % 2 ? '#ffe8aa' : '#bca58c';
+        c.fillRect(sx - 10 - Math.round(phase * 16), sy - 1 - Math.round(Math.sin(phase * Math.PI) * i), 4 - i, 1);
+      }
+      c.drawImage(S.n_slide, sx - 9, sy - 9); this.drawBand(c, sx - 3, sy - 7, 1); return;
+    }
+    const phase = Math.floor(p.anim * 20) % RUN_CYCLE.length;
+    const bob = p.onGround && (phase % 4 === 1 || phase % 4 === 2) ? 1 : 0;
+    const roll = moving && !p.onGround && p.jumps === 2 && p.airT < 0.32 && !p.soloAir;
+    if (roll) {
+      const f = p.airT / 0.32;
+      c.save(); c.translate(sx, sy - 8);
+      for (let i = 0; i < 21; i++) {
+        const a = f * 2 * Math.PI - i * 0.1, rad = 11 + (i % 2);
+        c.fillStyle = i < 8 ? '#fffadd' : '#f7a044';
+        c.fillRect(Math.round(Math.sin(a) * rad), Math.round(-Math.cos(a) * rad), i < 12 ? 2 : 1, 1);
+      }
+      c.rotate(Math.round(f * 16) * Math.PI / 8);
+      c.drawImage(S[pre + 'tuck'], -8, -8); this.drawBand(c, -4, -4, 0); c.restore(); return;
+    }
+    const pose = p.onGround ? RUN_CYCLE[phase] : p.vy < -130 ? 'launch' : p.vy < 95 ? 'jump' : 'fall';
+    if (p.landT > 0.045 && p.onGround) {
+      c.drawImage(S[pre + 'land'], sx - 8, sy - 13);
+      this.drawBand(c, sx - 5, sy - 9, 0);
+    } else {
+      c.drawImage(S[pre + pose], sx - 8, sy - 16 - bob);
+      this.drawBand(c, sx - 5, sy - 12 - bob, 0);
+    }
   }
   drawBand(c, x, y, slide) {
-    // animated headband tails trailing behind
-    const t = performance.now() / 1000, p = this.world.player, sp = p.onGround ? 1 : 1.4;
-    for (let i = 1; i <= 6; i++) { const yy = y + Math.round(Math.sin(t * 14 * sp - i * 0.9) * (i * 0.35)) + (slide ? -1 : 0) + (i > 3 ? 1 : 0); c.fillStyle = i < 4 ? '#d8342c' : '#8e1c22'; c.fillRect(x - i, yy, 1, i < 5 ? 2 : 1); }
+    const p = this.world.player, t = p.anim * 11, lift = clamp(p.vy / 90, -3, 3);
+    for (let i = 1; i <= 12; i++) {
+      const v = i / 12;
+      const yy = y + Math.round(v * (Math.sin(t - i * 0.55) * 2.2 - lift - slide));
+      c.fillStyle = i < 7 ? '#e73827' : '#a01b27'; c.fillRect(x - i, yy, 1, i < 10 ? 2 : 1);
+      if (i <= 8) { c.fillStyle = '#802037'; c.fillRect(x - i, yy + 2 + Math.round(v * 2), 1, 1); }
+      if (i <= 4) { c.fillStyle = '#ff9459'; c.fillRect(x - i, yy, 1, 1); }
+    }
   }
   ambient(cam, W, night) {
     const P = this.particles, bz = this.biome || { cur: 'desa', nxt: 'desa', blend: 0 }, k = bz.blend > 0.5 ? bz.nxt : bz.cur, R = Math.random;
