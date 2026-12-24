@@ -211,6 +211,50 @@ body{font-family:var(--body);font-size:16px}
  .wear{padding-left:8px}
 }
 
+/* Arena */
+#bArena{background:#84efe2;box-shadow:inset -4px -4px #3b968e,inset 4px 4px #c1fff2,0 0 0 3px var(--ink),4px 4px 0 3px var(--ink)}
+#menu .row:nth-child(4){gap:12px}
+.arenaPanel{width:490px;text-align:left;--mint:#85f0db;font-size:16px}
+.arenaHead,.aHero,.aField,.aActions,.aEntry,#aLocal,.clipBar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.arenaHead h2,.arenaHead h3{margin:0;font:16px/1.5 var(--pixel);color:var(--gold)}
+.arenaHead h3{font-size:12px}
+.arenaPanel .btn,.clipBar .btn{font-size:11px;line-height:1.35;letter-spacing:0;padding:12px 10px;min-height:42px}
+.aRules,.aNote,#clipMsg,#resultMsg{font:14px/1.45 var(--body);color:#dbd3ec;margin:12px 0}
+.aHero{background:repeating-linear-gradient(0deg,#1d373d,#1d373d 3px,#1c323a 3px,#1c323a 6px);border:2px solid #3a706f;justify-content:flex-start;padding:12px 16px;gap:18px}
+.aHero b{color:var(--mint);font-size:20px}
+.aLabel{font-size:14px;letter-spacing:1px}
+#aMedal{width:32px;height:32px;position:relative}
+#aMedal:before,#aMedal:after,#aMedal i{content:"";position:absolute;inset:2px 8px 16px;background:#ffcd50;box-shadow:0 3px #dc7723,0 6px #ad482a}
+#aMedal:after{inset:18px 14px 4px;box-shadow:0 2px #ffda78,4px 3px #ffda78,-4px 3px #ffda78}
+#aMedal i{inset:4px 2px 18px;border:3px solid #e89828;background:transparent;box-shadow:none}
+.aField{margin:14px 0;flex-wrap:wrap;gap:6px}
+.aField input,.aUrl{font:16px var(--body);background:#120e20;color:var(--paper);border:2px solid #79688e;padding:9px;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text;min-width:0}
+.aField input{flex:1 0 125px}
+.aActions>*,#aLocal>*{flex:1}
+.aText{color:var(--mint);font:14px var(--body);background:none;border:0;cursor:pointer;text-decoration:underline;min-height:42px}
+.aEntry{color:var(--paper);padding:10px;width:100%;font:16px var(--body);background:#171326;border:0;border-bottom:2px solid #372f4b;min-height:45px;cursor:pointer;text-align:left}
+.aEntry b{color:var(--mint);margin-left:auto}
+.aEntry span{color:#ffc865}
+.aEntry[aria-pressed=true]{background:#224047;box-shadow:inset 3px 0 var(--mint)}
+#aBoard{margin-top:4px}
+#aRival{font-size:15px;color:var(--mint);margin:10px 0}
+.clipBar{justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
+#clipMsg:empty,#resultMsg:empty,#aStatus:empty{display:none}
+#raceClock{position:absolute;top:calc(env(safe-area-inset-top,0px) + 69px);left:50%;transform:translateX(-50%);background:#100e20df;border-bottom:2px solid #7bf3eb;color:#b9fff8;text-align:center;white-space:nowrap;pointer-events:none;font:14px/1.4 var(--body);padding:3px 10px}
+#oRace{margin:12px 0 0;color:#87f6e2;font-size:16px}
+#arena input:focus{outline:2px solid var(--gold)}
+@media(max-width:480px),(max-height:500px){
+ #menu #bDaily,#menu #bArena{font-size:10px;padding:13px 10px;letter-spacing:0}
+ .arenaPanel{padding:14px}
+ .arenaPanel .btn,.clipBar .btn{font-size:10px}
+ .arenaHead h3{font-size:10px}
+ .aActions,#aLocal,.clipBar{gap:10px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #raceClock{top:calc(env(safe-area-inset-top,0px) + 10px)}
+ .arenaPanel{width:540px}
+}
+
 </style>
 
 </head>
@@ -219,6 +263,7 @@ body{font-family:var(--body);font-size:16px}
   <canvas id="screen" aria-label="Arena permainan Ninja Sabar"></canvas>
 
   <div id="hud" hidden>
+    <span id="raceClock" hidden></span>
     <div class="hudbox" id="hudL"><span class="hudmode" id="hMode" hidden>HARIAN</span><span class="k">SKOR</span> <span id="hScore">0</span><br><span class="k">TERBAIK</span> <span id="hBest">0</span></div>
     <div class="hudbtns">
       <div class="hudbox" style="margin-right:4px"><span class="k">MATI</span> <span id="hDeaths">0</span></div>
@@ -242,7 +287,7 @@ body{font-family:var(--body);font-size:16px}
       <h1 class="logo"><span class="l1">NINJA</span><span class="l2">SABAR<span class="stamp">忍</span></span></h1>
       <p class="tag">Lari, lompat, dan jangan percaya apa pun.</p>
       <div class="row"><button class="btn red big" id="bStart">MULAI</button><button class="btn big" id="bContinue" hidden>LANJUT</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="bDaily">HARIAN</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="bDaily">HARIAN</button><button class="btn" id="bArena">ARENA</button></div>
       <p class="small" id="mDaily" style="margin-top:6px">Tantangan harian: lintasan sama untuk semua orang</p>
       <button id="bDojo" aria-label="Buka Dojo Ninja"><canvas id="miniSkin" width="24" height="21"></canvas>DOJO<span id="mRank"></span></button>
       <div class="stats">
@@ -285,6 +330,30 @@ body{font-family:var(--body);font-size:16px}
   </div>
 
 
+  <div class="layer" id="arena" hidden>
+    <section class="panel arenaPanel" aria-label="Arena Ninja">
+      <div class="arenaHead"><h2>ARENA</h2><button class="btn ghost" id="aBack">Kembali</button></div>
+      <p class="aRules">60 detik · tanpa cek poin · ganti lintasan pukul 00.00 WIB</p>
+      <div class="aHero">
+        <div id="aMedal" aria-hidden="true"><i></i></div>
+        <div><div class="aLabel">REKOR DI HP INI</div><b id="aBest">—</b></div>
+      </div>
+      <div id="aRival" hidden></div>
+      <label class="aField">Nama di peringkat<input id="aName" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ninja"></label>
+      <div class="aActions"><button class="btn red" id="aPlay">Main Arena</button><button class="btn ghost" id="aGhost">Lawan ghost</button></div>
+      <p class="aNote" id="aGuide"></p>
+      <div class="arenaHead"><h3>10 BESAR GLOBAL</h3><button class="aText" id="aRefresh">Muat ulang</button></div>
+      <div id="aBoard" aria-live="polite"></div>
+      <p class="aNote">Ketuk nama untuk melawan ghost. Skor tertinggi per browser dihitung dari jarak, koin, dan bos. Jika seri, jarak terjauh menang.</p>
+      <div id="aLocal" hidden>
+        <button class="btn" id="aPostBest">Kirim rekor</button>
+        <button class="btn ghost" id="aInvite" hidden>Tantang teman</button>
+      </div>
+      <p class="aNote" id="aStatus" aria-live="polite"></p>
+      <input class="aUrl" id="aUrl" aria-label="Tautan tantangan" readonly hidden>
+    </section>
+  </div>
+
   <div class="layer" id="how" hidden>
     <div class="panel howto">
       <h2>CARA MAIN</h2>
@@ -298,6 +367,8 @@ body{font-family:var(--body);font-size:16px}
       <ul>
         <li>Duri bisa lompat. Koin bisa meledak. Papan bisa bohong.</li>
         <li>Setiap jebakan punya cara lolos. Mati itu belajar.</li>
+        <li>Di Arena, raih skor tertinggi dalam 60 detik tanpa cek poin. Satu poin per meter, 10 per koin, 200 per bos. Skor dan koin Arena terpisah dari Dojo.</li>
+        <li>Lawan ghost sendiri atau pilih nama di peringkat. Kirim skor untuk membuat tautan tantangan. Simpan GIF merekam detik terakhir di semua mode.</li>
         <li>Buka Dojo untuk membeli skin, melihat misi dan prestasi. Tiap 100 XP menaikkan level.</li>
         <li>5 m baru memberi 1 XP, tiap 100 m memberi 2 koin. Koin lintasan memberi 1 koin dan 3 XP, bos memberi 10 koin dan 50 XP. Mengulang dari cek poin tidak menggandakan hadiah.</li>
         <li>Jebakan makin pintar membaca kebiasaanmu.</li>
@@ -323,13 +394,13 @@ body{font-family:var(--body);font-size:16px}
     <div class="panel over">
       <div class="replaylbl">&#9679; REPLAY DETIK TERAKHIR</div>
       <canvas class="replay" id="replay" width="192" height="108"></canvas>
-      <div class="cause">PENYEBAB: <b id="oCause">-</b></div>
+      <div class="cause"><span id="oCauseLabel">PENYEBAB</span>: <b id="oCause">-</b></div>
       <div class="msg" id="oMsg">Skill issue, bro.</div>
       <div class="newbest" id="oNew" hidden>REKOR BARU!</div>
       <div class="stats" style="grid-template-columns:1fr 1fr 1fr">
         <div class="stat"><span>Skor</span><b id="oScore">0</b></div>
         <div class="stat"><span>Terbaik</span><b id="oBest">0</b></div>
-        <div class="stat"><span>Total Mati</span><b id="oDeaths">0</b></div>
+        <div class="stat"><span id="oStatLabel">Total Mati</span><b id="oDeaths">0</b></div>
       </div>
       <div class="row">
         <button class="btn red big" id="bRetry2">COBA LAGI</button>
@@ -337,6 +408,15 @@ body{font-family:var(--body);font-size:16px}
         <button class="btn ghost" id="bMenu">MENU</button>
       </div>
       <div id="oEarnings"></div>
+      <div id="oRace" hidden></div>
+      <div class="clipBar">
+        <button class="btn" id="bPost" hidden>Kirim skor</button>
+        <button class="btn ghost" id="bBoard" hidden>Peringkat</button>
+        <button class="btn" id="bInvite" hidden>Tantang teman</button>
+        <button class="btn ghost" id="bClip">Simpan GIF</button>
+      </div>
+      <div id="resultMsg" role="status"></div><input class="aUrl" id="oUrl" aria-label="Tautan tantangan" readonly hidden>
+      <div id="clipMsg" role="status"></div>
       <p class="small" id="oHint">R atau Spasi buat langsung ulang</p>
       <div class="dailybox" style="margin:12px 0 0" id="oDaily" hidden>
         <b id="oDailyTitle">TANTANGAN HARIAN</b>
@@ -2033,7 +2113,7 @@ class World {
   solidAt(x) { for (const h of this.holes) if (x > h.x1 && x < h.x2) return false; return true; }
   holeAt(x) { for (const h of this.holes) if (x > h.x1 - 4 && x < h.x2 + 4) return h; return null; }
   saveCheckpoint(o) {
-    if (!o.snap || !this.director) return;
+    if (this.arena || !o.snap || !this.director) return;
     this.checkpoint = { seed: this.seed, habits: this.director.habits, dir: o.snap, x: o.x, coins: this.coins, bonus: this.bonus, bosses: this.bossesBeaten, daily: this.daily };
     this.emit('checkpoint', { x: o.x, cp: this.checkpoint });
   }
@@ -2112,11 +2192,12 @@ class InputManager {
     this.e = engine; this.jumpHeld = false; this.down = false; this.queued = false; this.keyDown = false; this.touchDown = false; this.touchJump = false; this.isTouch = false;
     const jumpKeys = ['Space', 'ArrowUp', 'KeyW'], downKeys = ['ArrowDown', 'KeyS'];
     window.addEventListener('keydown', ev => {
-      if (engine.ui.screen === 'dojo' || engine.ui.screen === 'how') {
+      if (engine.ui.screen === 'arena' || engine.ui.screen === 'dojo' || engine.ui.screen === 'how') {
         if (ev.code === 'Escape') engine.ui.show('menu');
         return;
       }
       if (ev.code === 'Space' && ev.target && ev.target.tagName === 'BUTTON' && engine.state === 'menu') return;
+      if (ev.target?.tagName === 'INPUT' || (ev.target?.tagName === 'BUTTON' && ev.code === 'Space' && engine.state === 'over')) return;
       const c = ev.code; if (jumpKeys.includes(c) || downKeys.includes(c) || c === 'ArrowLeft' || c === 'ArrowRight') ev.preventDefault();
       engine.audio.unlock();
       if (jumpKeys.includes(c)) { if (!ev.repeat) this.pressJump('key'); this.keyJump = true; this.syncHeld(); }
@@ -2219,7 +2300,7 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
+    this.el = { arena:$('arena'), dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
@@ -2320,12 +2401,12 @@ class UIManager {
   }
   show(name) {
     this.screen = name;
-    for (const k of ['menu', 'how', 'pause', 'over', 'dojo']) this.el[k].hidden = k !== name;
+    for (const k of ['menu', 'how', 'pause', 'over', 'dojo', 'arena']) this.el[k].hidden = k !== name;
     const playing = name === null || name === 'pause' || name === 'over';
     this.el.hud.hidden = !playing && name !== null; if (name === null) this.el.hud.hidden = false;
     if (name === 'menu' || name === 'how') this.el.hud.hidden = true;
     this.updateTouch(); this.refreshStats();
-    const focusMap = { dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
+    const focusMap = { arena:'aPlay', dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play' && !this.e.paused; this.el.touch.classList.toggle('on', on); }
@@ -2341,6 +2422,9 @@ class UIManager {
     const saved = this.e.savedCheckpoint(); this.$('bContinue').hidden = !saved; if (saved) this.$('bContinue').textContent = 'LANJUT ' + Math.floor(saved.x / 10) + ' m';
     const ds = Daily.stats(); this.$('bDaily').textContent = 'HARIAN ' + Daily.label();
     this.$('mDaily').textContent = ds.runs ? 'Hari ini: terjauh ' + ds.best + ' m · mati ' + ds.deaths + 'x · bos ' + Daily.bossText(ds.bosses) : 'Tantangan harian: lintasan sama untuk semua orang';
+    const race=this.e.world?.arena;
+    this.$('raceClock').hidden=!race;
+    if (race) this.$('hBest').textContent=race.best?.score || 0;
     this.$('hMode').hidden = !(this.e.world && this.e.world.daily);
     const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
   }
@@ -2369,6 +2453,7 @@ class UIManager {
     if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.hidden = true; } }
   gameOver(info) {
     this.$('oEarnings').textContent = this.e.world.practice ? 'Mode latihan' : this.e.dojo.summary();
+    this.e.arena.result(this.e.world);
     this.$('oCause').textContent = info.causeName; this.$('oMsg').textContent = info.msg; this.$('oScore').textContent = info.score;
     this.$('oBest').textContent = info.best; this.$('oDeaths').textContent = info.deaths; this.$('oNew').hidden = !info.newBest;
     const cp = info.cp; this.$('bRetry2').textContent = cp ? 'LANJUT ' + Math.floor(cp.x / 10) + ' m' : 'COBA LAGI'; this.$('bFresh').hidden = !cp;
@@ -2870,6 +2955,294 @@ function drawEncounter(c, width, world, reduced) {
   c.restore();
 }
 
+// Arena v1. The worker extracts this block and the exact same fixed-step physics.
+const RACE_TICKS = 60 * 120;
+function raceDay(now = Date.now()) {
+  return new Date(now + 7 * 3600000).toISOString().slice(0,10);
+}
+function raceWorld(day, listener = null) {
+  const w = new World(Daily.seed('arena-v1-' + day), { headless:!listener, habits:{seen:{}}, listener });
+  w.arena = {day, tape:''};
+  return w;
+}
+function raceInput(i) {
+  return (+!!i.jumpPressed | +!!i.jumpHeld << 1 | +!!i.down << 2 | +!!i.downTap << 3).toString(16);
+}
+function playStep(w, ch) {
+  const i = w.input, v = parseInt(ch, 16);
+  i.jumpPressed = !!(v & 1); i.jumpHeld = !!(v & 2);
+  i.down = !!(v & 4); i.downTap = !!(v & 8);
+  w.step(STEP);
+}
+function validTape(t) {
+  return typeof t === 'string' && t.length > 0 && t.length <= RACE_TICKS && !/[^0-9a-f]/.test(t);
+}
+function verifyRace(day, tape) {
+  if (!validTape(tape)) return null;
+  const w = raceWorld(day);
+  for (const ch of tape) {
+    if (w.dead) return null;
+    playStep(w, ch);
+  }
+  if (!w.dead && tape.length !== RACE_TICKS) return null;
+  return {score:w.score, meters:Math.floor(w.player.x/10)};
+}
+// End Arena core
+
+// Silent GIF89a from the existing replay ring. Reset LZW before a 10-bit code
+// is needed, keeping memory bounded even on older mobile browsers.
+function replayGIF(e) {
+  const n = e.ringCount;
+  if (!n) throw Error('Belum ada replay.');
+  const frame = k => e.ring[(e.ringIdx + e.ringN - n + k) % e.ringN];
+  const {width:w, height:h} = frame(n-1);
+  const out = [], byte = x => out.push(x & 255), word = x => {byte(x);byte(x>>8);};
+  const chars = s => {for(const c of s) byte(c.charCodeAt(0));};
+  chars('GIF89a'); word(w); word(h); out.push(247,0,0);
+  for(let j=0;j<256;j++) out.push(Math.round((j>>5)*255/7),Math.round((j>>2&7)*255/7),(j&3)*85);
+  out.push(33,255,11); chars('NETSCAPE2.0'); out.push(3,1,0,0,0);
+  const cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+  const c = cv.getContext('2d',{willReadFrequently:true}); c.imageSmoothingEnabled=false;
+  for(let k=0;k<n;k++){
+    c.drawImage(frame(k),0,0,w,h);
+    const px = c.getImageData(0,0,w,h).data;
+    out.push(33,249,4,4); word(Math.round((k+1)*200/REPLAY_HZ)-Math.round(k*200/REPLAY_HZ)+(k===n-1?60:0));
+    out.push(0,0,44,0,0,0,0); word(w);word(h); out.push(0,8);
+    const dict = new Map(), bytes=[];
+    let bits=0, count=0, prev=-1;
+    const put = code => {
+      bits |= code<<count; count+=9;
+      while(count>=8){bytes.push(bits&255);bits>>>=8;count-=8;}
+    };
+    put(256);
+    for(let i=0;i<px.length;i+=4){
+      const col=(px[i]&224)|((px[i+1]>>3)&28)|(px[i+2]>>6);
+      if(prev<0){prev=col;continue;}
+      const key=(prev<<8)|col, next=dict.get(key);
+      if(next!==undefined){prev=next;continue;}
+      put(prev);
+      if(dict.size<250) dict.set(key,258+dict.size);
+      else { put(256);dict.clear(); }
+      prev=col;
+    }
+    put(prev);put(257);if(count)bytes.push(bits&255);
+    for(let j=0;j<bytes.length;j+=255) out.push(Math.min(255,bytes.length-j),...bytes.slice(j,j+255));
+    byte(0);
+  }
+  byte(59);
+  return new Blob([Uint8Array.from(out)],{type:'image/gif'});
+}
+async function exportClip(e) {
+  const msg = document.getElementById('clipMsg');
+  try {
+    const blob = replayGIF(e), name = 'Ninja-Sabar-'+e.world.score+'.gif';
+    if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+      const files = [new File([blob],name,{type:blob.type})];
+      try {
+        if (navigator.canShare({files})) {await navigator.share({files});msg.textContent='Replay dibagikan.';return;}
+      } catch(error){if(error.name==='AbortError') return;}
+    }
+    const a=document.createElement('a'), url=URL.createObjectURL(blob);
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);msg.textContent='Replay GIF siap disimpan.';
+  } catch { msg.textContent='Replay belum bisa diekspor. Coba satu putaran lagi.'; }
+}
+
+function isRace(row, day) {
+  return !!row && row.day === day && validTape(row.tape) && Number.isInteger(row.score) && Number.isInteger(row.meters);
+}
+function localRace(day) {
+  const row = Store.get('ns_race1', null);
+  return isRace(row,day) ? row : null;
+}
+function betterRace(row, best) {
+  return !best || row.score > best.score || (row.score === best.score && row.meters > best.meters);
+}
+function drawGhost(ctx, race, cam, alpha) {
+  const g = race.ghost;
+  if (!g || g.dead || race.tape.length >= race.target.tape.length) return;
+  const p = g.player, sprite = outfit(SKINS[3]);
+  const pose = p.sliding ? 'slide' : p.onGround ? RUN_CYCLE[Math.floor(p.anim*20)%8] : p.vy < 0 ? 'jump' : 'fall';
+  // The two runners have equal forward speed. Offset the translucent sprite for readability.
+  const x = Math.round(lerp(p.prevX,p.x,alpha)-cam)-15, y = Math.round(lerp(p.prevY,p.y,alpha));
+  ctx.save();ctx.globalAlpha=0.62;
+  ctx.drawImage(sprite['n_'+pose],x-8,y-(p.sliding?9:16));
+  ctx.fillStyle='#59ffff';ctx.fillRect(x-9,y+1,17,2);ctx.fillRect(x-2,y-21,5,2);ctx.restore();
+}
+class Arena {
+  constructor(e) {
+    this.e=e;this.$=id=>document.getElementById(id);this.seq=0;
+    const $=this.$, on=(id,fn)=>$(id).addEventListener('click',fn);
+    on('bArena',()=>this.open());
+    on('aBack',()=>{this.seq++;e.ui.show('menu');});
+    on('aPlay',()=>this.start(null));
+    on('aGhost',()=>{if(this.target)this.start(this.target);});
+    on('aRefresh',()=>this.open());
+    on('aPostBest',()=>this.submit(this.best,false));
+    on('aInvite',()=>this.invite(false));
+    on('bPost',()=>this.submit(e.world.arena.result,true));
+    on('bInvite',()=>this.invite(true));
+    on('bBoard',()=>{e.toMenu();this.open();});
+    on('bClip',()=>exportClip(e));
+    for(const id of ['aUrl','oUrl']) on(id,()=>$(id).select());
+  }
+  boot() {
+    if(!window.location) return;
+    const code=new URLSearchParams(window.location.search).get('duel');
+    if(code) this.open(code);
+  }
+  runner() {
+    let id=Store.get('ns_runner','');
+    if(!/^[a-f0-9]{32}$/.test(id)){
+      id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+      Store.set('ns_runner',id);
+    }
+    return id;
+  }
+  async api(path='',data) {
+    const signal=new AbortController(), timer=setTimeout(()=>signal.abort(),8000);
+    try {
+      const r=await fetch('/api/arena'+path,{signal:signal.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+      if(!(r.headers.get('content-type')||'').includes('application/json')) throw Error();
+      const result=await r.json();
+      if(!r.ok) return {error:result.error||'Server belum siap.'};
+      return result;
+    } catch {return {error:'Server tidak terhubung. Arena dan ghost lokal tetap bisa dimainkan.'};}
+    finally {clearTimeout(timer);}
+  }
+  setDay(day) {
+    const $=this.$;this.day=day;this.best=localRace(day);
+    $('aBest').textContent=this.best?this.best.score+' poin · '+this.best.meters+' m':'Belum ada rekor';
+    $('aLocal').hidden=!this.best;
+    $('aInvite').hidden=!this.best?.code;
+    $('aPostBest').disabled=false;
+    $('aPostBest').textContent=this.best?.code?'Sudah dikirim':'Kirim rekor';
+    $('aPostBest').disabled=!!this.best?.code;
+    this.select(this.best);
+  }
+  select(row) {
+    const $=this.$;this.target=row;
+    $('aGhost').disabled=!row;
+    $('aRival').hidden=!row;
+    $('aRival').textContent=row?'Ghost '+(row===this.best?'sendiri':row.name)+' · '+row.score+' poin · '+row.day.slice(5).split('-').reverse().join('/'):'';
+    $('aGuide').textContent=row?'Ninja biru mengikuti rekaman lawan. Ghost tidak bisa menabrakmu.':'Main sekali untuk merekam ghost sendiri. Kirim skor hanya kalau kamu mau.';
+    if(this.entries) for(const item of this.entries) item.button.setAttribute('aria-pressed',String(item.code===row?.code));
+  }
+  async open(code) {
+    const $=this.$, seq=++this.seq;
+    this.e.ui.show('arena'); this.entries=[];
+    $('aName').value=Store.get('ns_alias','Ninja-'+this.runner().slice(0,4));
+    $('aUrl').hidden=true; $('aStatus').textContent='';$('aBoard').textContent='Memuat peringkat…';
+    this.setDay(raceDay());
+    if(code) this.load(code);
+    const data=await this.api();
+    if(seq!==this.seq) return;
+    if(!Array.isArray(data.rows)) { $('aBoard').textContent=data.error;return; }
+    if(this.day!==data.day) this.setDay(data.day);
+    $('aBoard').textContent=data.rows.length?'':'Belum ada skor hari ini. Jadilah yang pertama!';
+    data.rows.forEach((r,i)=>{
+      const button=document.createElement('button'), rank=document.createElement('span'), score=document.createElement('b');
+      rank.textContent='#'+(i+1); score.textContent=r.score+' pt';
+      button.className='aEntry';button.append(rank,r.name,score);
+      button.addEventListener('click',()=>this.load(r.code));
+      button.setAttribute('aria-pressed',String(this.target?.code===r.code));
+      this.entries.push({code:r.code,button});$('aBoard').appendChild(button);
+    });
+  }
+  async load(code) {
+    const $=this.$, seq=this.seq;
+    if(!/^[a-f0-9]{16}$/.test(code)) { $('aGuide').textContent='Tautan tantangan tidak valid.';return; }
+    const token=this.loading={};
+    this.select(null);$('aGuide').textContent='Memuat ghost…';
+    const row=await this.api('/'+code);
+    if(seq!==this.seq || token!==this.loading)return;
+    if(!row.day || !isRace(row,row.day)) { $('aGuide').textContent=row.error||'Rekaman tidak valid.';return; }
+    this.select(row);
+    $('aGhost').scrollIntoView?.({block:'nearest'});
+  }
+  start(target) {
+    const $=this.$, name=$('aName').value.trim();
+    if(!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,13}$/.test(name)){
+      $('aGuide').textContent='Pakai 1–14 huruf Latin, angka, spasi, - atau _. Awali dengan huruf atau angka.';$('aName').focus();return;
+    }
+    Store.set('ns_alias',name);
+    this.run(target?target.day:this.day,target);
+  }
+  run(day,target) {
+    const e=this.e;this.seq++;e.audio.unlock();
+    const w=raceWorld(day,(t,d)=>e.onEvent(t,d)), a=w.arena;
+    a.target=target; a.ghost=target?raceWorld(day):null;
+    a.best=localRace(day); a.name=Store.get('ns_alias','Ninja');
+    e.world=w;e.particles.clear();e.acc=e.shake=e.hitstop=e.zoneIdx=e.captureTime=e.ringCount=0;
+    e.camX=e.prevCam=-e.playerSX;e.bestAnnounced=true;e.state='play';e.paused=false;
+    e.ui.show(null); e.lastTs=performance.now();this.clock(a);
+  }
+  clock(a) {
+    const label=Math.ceil((RACE_TICKS-a.tape.length)/120)+' dtk'+(a.target?' · Target '+a.target.score:'');
+    if(label!==a.label){a.label=label;this.$('raceClock').textContent='ARENA · '+label;}
+  }
+  step(w) {
+    const a=w.arena, tick=a.tape.length;
+    a.tape+=raceInput(w.input);
+    if(a.ghost && tick<a.target.tape.length && !a.ghost.dead) playStep(a.ghost,a.target.tape[tick]);
+    w.step(STEP);
+    if(!w.dead && a.tape.length===RACE_TICKS) this.finish(w,true);
+  }
+  finish(w, complete) {
+    const a=w.arena, e=this.e, row={day:a.day,score:w.score,meters:Math.floor(w.player.x/10),tape:a.tape,name:a.name};
+    const valid=!w.practice&&!w.invincible&&validTape(a.tape)&&a.day===this.day;
+    const improved=valid&&betterRace(row,a.best);
+    if(improved){Store.set('ns_race1',row);a.best=row;}
+    a.result=valid?row:null;
+    const vs=!a.target?'':betterRace(row,a.target)?'Menang! ':betterRace(a.target,row)?'Kalah tipis? Coba lagi! ':'Seri! ';
+    e.overInfo={daily:null,cp:null,causeName:complete?'Waktu habis':TRAP_NAMES[w.dead.cause]||w.dead.cause,
+      score:w.score,best:a.best?.score||0,deaths:row.meters,newBest:improved,
+      msg:vs+(complete?'60 detik tuntas!':row.meters+' m di Arena')};
+    e.replayT=0;
+    if(complete){e.state='over';e.overT=0;e.deathAnim=null;e.ui.gameOver(e.overInfo);}
+  }
+  result(w) {
+    const $=this.$,a=w.arena;
+    $('bClip').disabled=!this.e.ringCount;$('clipMsg').textContent='';$('resultMsg').textContent='';
+    $('oRace').hidden=$('bBoard').hidden=$('bPost').hidden=$('bInvite').hidden=$('oUrl').hidden=true;
+    $('oStatLabel').textContent=a?'Jarak (m)':'Total Mati';$('oCauseLabel').textContent=a?'ARENA':'PENYEBAB';
+    if(!a)return;
+    $('oEarnings').textContent='';$('oRace').hidden=$('bBoard').hidden=false;
+    $('oRace').textContent=a.result?'Kirim nama, skor, dan rekaman gerak ke peringkat hari ini.':'Latihan · skor tidak dikirim';
+    $('bPost').hidden=!a.result;$('bPost').disabled=false;
+    $('bPost').textContent='Kirim skor';
+    if(a.best?.code) $('bInvite').hidden=false;
+  }
+  async submit(row,over) {
+    if(!row)return;
+    const $=this.$,seq=this.seq,btn=$(over?'bPost':'aPostBest'), status=$(over?'resultMsg':'aStatus');
+    btn.disabled=true;status.textContent='Memeriksa rekaman…';
+    const reply=await this.api('',{...row,runner:this.runner()});
+    const best=localRace(row.day);
+    if(reply.code && best && best.score===reply.score && best.meters===reply.meters){
+      best.code=reply.code;Store.set('ns_race1',best);
+    }
+    if(seq!==this.seq || (over && this.e.world.arena?.result!==row)) return;
+    if(!reply.code){btn.disabled=false;status.textContent=reply.error;return;}
+    if(!over){await this.open();return;}
+    this.e.world.arena.code=reply.code;
+    btn.textContent='Terkirim';$('bInvite').hidden=false;
+    status.textContent='Rekor di papan skor · '+reply.score+' poin';
+  }
+  async invite(over) {
+    const $=this.$,a=this.e.world.arena, code=over?(a.code||a.best?.code):this.best?.code;
+    if(!code)return;
+    const url=new URL(location.pathname,location.origin);url.searchParams.set('duel',code);
+    const field=$(over?'oUrl':'aUrl'),status=$(over?'resultMsg':'aStatus');
+    field.value=url.href;field.hidden=false;
+    status.textContent='Tautan rekor terbaik berlaku 7 hari untuk pemain yang punya akses.';
+    try {
+      if(navigator.share){await navigator.share({title:'Ninja Sabar',text:'Bisa kalahkan ghost gue?',url:url.href});return;}
+      await navigator.clipboard.writeText(url.href);status.textContent='Tautan disalin. Hanya pemain dengan akses yang bisa ikut.';
+    } catch(error){if(error.name!=='AbortError'){field.focus();field.select();}}
+  }
+}
+
 // ---------------- GameEngine ----------------
 class GameEngine {
   constructor() {
@@ -2884,7 +3257,7 @@ class GameEngine {
     this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) });
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && !this.paused) this.togglePause(); });
-    this.r = this.makeRenderCtx(); this.ui.show('menu');
+    this.r = this.makeRenderCtx(); this.arena = new Arena(this); this.ui.show('menu'); this.arena.boot();
     this.loop = ts => { this.frame(ts); requestAnimationFrame(this.loop); }; requestAnimationFrame(this.loop);
   }
   resize() {
@@ -2908,7 +3281,10 @@ class GameEngine {
     this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
   start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.dojo.begin(this.world); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
-  fresh() { if (this.world && this.world.daily) this.startDaily(); else this.start(); }
+  fresh() {
+    const race = this.world?.arena;
+    if (race) return this.arena.run(race.day, race.target);
+    if (this.world && this.world.daily) this.startDaily(); else this.start(); }
   /** Daily challenge: seed from today's date and neutral habits, so everyone gets the same course. */
   startDaily() {
     this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key; this.dojo.begin(w);
@@ -2928,7 +3304,7 @@ class GameEngine {
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
   }
-  toMenu() { this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
+  toMenu() { this.arena.seq++; this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
     if (this.state !== 'play') return; this.paused = !this.paused; if (this.paused) this.dojo.record(this.world, 'pause'); this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
     this.input.keyJump = this.input.keyDown = this.input.touchJump = this.input.touchDown = this.input.slideTap = false;
@@ -2986,6 +3362,7 @@ class GameEngine {
       startX: w.player.x, startY: w.player.y, effect: IMPACTS[d.cause] || IMPACTS.spike,
       type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
     if (!silent) { this.audio.play(d.anim === 'burnt' ? 'explode' : 'hit'); this.audio.play('death'); }
+    if(w.arena) { this.arena.finish(w,false); this.ui.refreshStats(); this.replayT=0; return; }
     sm.deaths++; const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
     // persist habits learned this run (Trap Director reads them next run)
     const H = sm.habits, RH = w.runHabits; for (const k of ['coinSeen', 'coinTaken', 'jumps', 'earlyJumps', 'slides', 'signsPassed']) H[k] = Math.min(5000, (H[k] || 0) + (RH[k] || 0));
@@ -3011,10 +3388,11 @@ class GameEngine {
     if (this.state === 'menu') { this.menuT += dt; w.input.jumpHeld = false; w.speed = 90; w.player.anim += dt * 0.7; w.player.x += 70 * dt; this.camX = w.player.x - this.LW * 0.3; this.prevCam = this.camX; this.particles.update(dt); }
     else if (this.state === 'play' && !this.paused) {
       this.input.feed(w); this.acc += dt; let n = 0;
-      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if (w.dead) { this.acc = 0; break; } }
+      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; if(w.arena) this.arena.step(w); else w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if (w.dead || this.state !== 'play') { this.acc = 0; break; } }
       this.particles.update(dt);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
-      this.dojo.record(w); this.ui.hud(w.score);
+        if (w.arena) this.arena.clock(w.arena); else this.dojo.record(w);
+      this.ui.hud(w.score);
       const cursed = w.curseT > 0; if (cursed !== this.cursedUi) { this.cursedUi = cursed; document.getElementById('tJump').classList.toggle('cursed', cursed); document.getElementById('tSlide').classList.toggle('cursed', cursed); }
     } else if (this.state === 'dying') {
       if (this.hitstop > 0) this.hitstop -= dt;
@@ -3091,6 +3469,7 @@ class GameEngine {
     // obstacles
     for (const o of w.obstacles) { const rx = o.right(); if (rx < cam - 20 || o.x > cam + W + 60) continue; o.draw(r); }
     // player
+    if(w.arena && this.state==='play') drawGhost(c, w.arena, cam, clamp(alpha,0,1));
     this.drawPlayer(c, cam, alpha);
     this.particles.draw(c, cam);
     // foreground tint + night light
@@ -3127,7 +3506,7 @@ class GameEngine {
       const dx = clamp(a.startX - cam, 46, W - 46), dy = clamp(a.startY - 43 - this.dieT * 11, 35, 137);
       this.drawText(ctx, this.offX + dx * S, this.offY + dy * S, word, ink, 7 * S);
     }
-    if (this.state === 'menu') this.drawText(ctx, this.canvas.width / 2, this.offY + 205 * S, 'v1 · tekan MULAI', 'rgba(244,233,208,.6)', 3.2 * S);
+    if (this.state === 'menu') this.drawText(ctx, this.canvas.width / 2, this.offY + 205 * S, 'tekan MULAI', 'rgba(244,233,208,.6)', 3.2 * S);
   }
   drawText(ctx, x, y, text, col, size, left) {
     ctx.font = Math.max(7, Math.round(size)) + 'px "Press Start 2P", monospace'; ctx.textAlign = left ? 'left' : 'center'; ctx.textBaseline = 'middle';
@@ -3147,7 +3526,7 @@ class GameEngine {
   }
   drawPlayer(c, cam, alpha) {
     const w = this.world, p = w.player, S = outfit(this.dojo.skin);
-    if (this.state === 'dying' || this.state === 'over') {
+    if (this.state === 'dying' || (this.state === 'over' && w.dead)) {
       const a = this.deathAnim; if (!a) return; const sx = Math.round(a.x - cam), sy = Math.round(a.y);
       if (a.type === 'flat') { const s = S.n_dead; c.drawImage(s, sx - 8 - 3, sy - 5, 22, 5); for (let i = 0; i < 3; i++) { const an = a.rot * 5 + i * 2.1; c.fillStyle = '#ffe08a'; c.fillRect(sx + Math.round(Math.cos(an) * 9), sy - 10 + Math.round(Math.sin(an) * 3), 2, 2); } return; }
       const s = a.type === 'burnt' ? S.n_burnt : S.n_dead; c.save(); c.translate(sx, sy - 8); if (a.type !== 'fall' && a.type !== 'burnt') c.rotate(a.rot); c.drawImage(s, -8, -8); c.restore();
