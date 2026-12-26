@@ -255,6 +255,37 @@ body{font-family:var(--body);font-size:16px}
  .arenaPanel{width:540px}
 }
 
+
+/* Stage 5: mobile control preferences and practice */
+.settingsPanel{max-width:460px;text-align:left;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.settingsPanel > *{flex-shrink:0}
+.settingsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.settingsHead h2{font:15px var(--pixel);color:var(--gold);margin:0}
+.setting{border-top:1px solid #ffffff25;padding-top:9px}
+.setting h3{font-size:14px;margin:0 0 6px;color:var(--paper)}
+.setting p{font-size:12px;color:var(--muted);margin:0}
+.choice{display:flex;gap:6px}
+.choice button,.switchRow button{flex:1;min-height:44px;background:#221e30;border:1px solid #ffffff46;color:var(--paper);font:11px var(--pixel);padding:8px;cursor:pointer}
+.choice button[aria-pressed=true],.switchRow button[aria-pressed=true]{background:#6d3329;border-color:var(--gold);color:var(--gold)}
+.switchRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switchRow button{flex:0 0 58px}
+#controlPreview{display:flex;justify-content:space-between;gap:18px;background:#100e1b;border:1px solid #ffffff25;padding:8px 14px}
+#controlPreview span{display:grid;place-items:center;background:#34517b;color:white;border:2px solid #ffffff99;border-radius:12px;min-width:72px;height:34px;font:9px var(--pixel)}
+#controlPreview span:last-child{background:#863e3d}
+#controlPreview[data-side=left],#touch[data-side=left]{flex-direction:row-reverse}
+#controlPreview[data-size=small] span{height:28px;min-width:64px}
+#controlPreview[data-size=large] span{height:44px;min-width:84px}
+#touch[data-contrast=true] .tb:not(.on):not(.cursed){background:rgba(119,29,24,.9);border-color:#fff0c9}
+#touch[data-contrast=true] .tb.slide:not(.on):not(.cursed){background:rgba(27,63,106,.93)}
+#touch[data-size=small] .tb{width:clamp(58px,21vw,84px);height:clamp(48px,11vh,84px);border-radius:18px}
+#touch[data-size=large] .tb{width:clamp(86px,33vw,160px);height:clamp(64px,22vh,150px)}
+#trainingTip{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 128px);left:50%;transform:translateX(-50%);width:min(88%,400px);text-align:center;padding:10px 12px;background:#140f1de8;border:2px solid var(--gold);color:var(--paper);pointer-events:none;box-shadow:3px 3px 0 #0008}
+#trainingTip b{display:block;font:10px var(--pixel);color:var(--gold);margin-bottom:6px}
+#trainingTip span{font-size:14px;line-height:1.35}
+#hud[data-training=true] #hudL,#hud[data-training=true] .hudbtns .hudbox,#hud[data-training=true] #route{visibility:hidden}
+#settingsStatus{margin:0}
+@media (orientation:portrait) and (max-height:680px){#trainingTip{top:calc(env(safe-area-inset-top,0px) + 64px)}#touch[data-size=large] .tb{height:17vh;max-height:110px}}
+@media (orientation:landscape) and (max-height:500px){#trainingTip{top:calc(env(safe-area-inset-top,0px) + 52px);width:min(50%,340px);padding:6px}#touch[data-size=large] .tb{height:19vh;max-width:148px;border-radius:14px}}
 </style>
 
 </head>
@@ -276,6 +307,7 @@ body{font-family:var(--body);font-size:16px}
     </div>
   </div>
 
+  <div id="trainingTip" role="status" hidden><b id="trainingStep"></b><span id="trainingText"></span></div>
   <div id="touch">
     <div class="tb slide" id="tSlide">NUNDUK</div>
     <div class="tb" id="tJump">LOMPAT</div>
@@ -296,8 +328,8 @@ body{font-family:var(--body);font-size:16px}
       </div>
       <div class="row">
         <button class="btn ghost" id="bHow">CARA MAIN</button>
-        <button class="btn ghost" id="bSound">SUARA: ON</button>
-        <button class="btn ghost" id="bMusic">MUSIK: ON</button>
+        <button class="btn ghost" id="bTraining">LATIHAN</button>
+        <button class="btn ghost" id="bSettings">SETELAN</button>
       </div>
       <p class="small">Spasi / &#8593; lompat &middot; &#8595; nunduk &middot; P jeda &middot; R ulang</p>
     </div>
@@ -385,11 +417,32 @@ body{font-family:var(--body);font-size:16px}
         <button class="btn red" id="bResume">LANJUT</button>
         <button class="btn" id="bPRetry">ULANG</button>
         <button class="btn ghost" id="bPFresh" hidden>DARI AWAL</button>
+        <button class="btn ghost" id="bPSettings">SETELAN</button>
         <button class="btn ghost" id="bPMenu">MENU</button>
       </div>
     </div>
   </div>
 
+  <div class="layer" id="settings" hidden>
+    <section class="panel settingsPanel" aria-label="Setelan bermain">
+      <header class="settingsHead"><h2>SETELAN</h2><button class="btn ghost" id="bSettingsBack">KEMBALI</button></header>
+      <div class="setting"><h3>Posisi tombol lompat</h3><div class="choice" aria-label="Posisi lompat"><button id="pRight">KANAN</button><button id="pLeft">KIRI</button></div></div>
+      <div class="setting"><h3>Ukuran tombol</h3><div class="choice" aria-label="Ukuran tombol"><button id="pSmall">KECIL</button><button id="pNormal">NORMAL</button><button id="pLarge">BESAR</button></div></div>
+      <div id="controlPreview" aria-label="Pratinjau posisi tombol"><span>NUNDUK</span><span>LOMPAT</span></div>
+      <div class="setting switchRow"><div><h3>Ketuk layar untuk lompat</h3><p>Matikan agar hanya tombol lompat yang aktif.</p></div><button id="pTap" aria-label="Ketuk layar untuk lompat"></button></div>
+      <div class="setting switchRow"><div><h3>Tombol kontras tinggi</h3><p>Lebih jelas di latar terang.</p></div><button id="pContrast" aria-label="Kontras tinggi"></button></div>
+      <div class="setting switchRow"><div><h3>Kurangi efek visual</h3><p>Kurangi guncangan dan animasi dekoratif.</p></div><button id="pMotion" aria-label="Kurangi efek visual"></button></div>
+      <div class="row"><button class="btn ghost" id="bSound">SUARA: ON</button><button class="btn ghost" id="bMusic">MUSIK: ON</button></div>
+      <button class="btn ghost" id="pReset">RESET KONTROL</button>
+      <p class="small" id="settingsStatus" role="status"></p>
+    </section>
+  </div>
+  <div class="layer" id="trainingDone" hidden>
+    <div class="panel"><h2 class="logo" style="font-size:20px;color:var(--gold)">LATIHAN SELESAI!</h2><p class="tag">Lompat, lompat ganda, dan nunduk: 3/3 dikuasai.</p>
+      <p class="small">Latihan tidak mengubah rekor, koin, XP, atau cek poin.</p>
+      <div class="row"><button class="btn red" id="bTrainingMenu">MENU</button><button class="btn ghost" id="bTrainingAgain">ULANG LATIHAN</button></div>
+    </div>
+  </div>
   <div class="layer" id="over" hidden>
     <div class="panel over">
       <div class="replaylbl">&#9679; REPLAY DETIK TERAKHIR</div>
@@ -2189,9 +2242,11 @@ class ParticleSystem {
 // ---------------- InputManager ----------------
 class InputManager {
   constructor(engine) {
-    this.e = engine; this.jumpHeld = false; this.down = false; this.queued = false; this.keyDown = false; this.touchDown = false; this.touchJump = false; this.isTouch = false;
+    this.e = engine; this.jumpHeld = false; this.down = false; this.queued = false; this.keyDown = false; this.touchDown = false; this.touchJump = false; this.isTouch = false; this.keyJumps = new Set(); this.keyDowns = new Set(); this.buttonPtrs = new Map();
     const jumpKeys = ['Space', 'ArrowUp', 'KeyW'], downKeys = ['ArrowDown', 'KeyS'];
     window.addEventListener('keydown', ev => {
+      if (engine.ui.screen === 'settings') { if (ev.code === 'Escape') engine.settings.close(); return; }
+      if (engine.ui.screen === 'trainingDone') { if (ev.code === 'Escape') engine.toMenu(); else if (ev.code === 'KeyR') engine.training.start(); return; }
       if (engine.ui.screen === 'arena' || engine.ui.screen === 'dojo' || engine.ui.screen === 'how') {
         if (ev.code === 'Escape') engine.ui.show('menu');
         return;
@@ -2200,8 +2255,8 @@ class InputManager {
       if (ev.target?.tagName === 'INPUT' || (ev.target?.tagName === 'BUTTON' && ev.code === 'Space' && engine.state === 'over')) return;
       const c = ev.code; if (jumpKeys.includes(c) || downKeys.includes(c) || c === 'ArrowLeft' || c === 'ArrowRight') ev.preventDefault();
       engine.audio.unlock();
-      if (jumpKeys.includes(c)) { if (!ev.repeat) this.pressJump('key'); this.keyJump = true; this.syncHeld(); }
-      else if (downKeys.includes(c)) { if (!ev.repeat) this.slideTap = true; this.keyDown = true; this.syncDown(); }
+      if (jumpKeys.includes(c)) { if (!ev.repeat) this.pressJump('key'); this.keyJumps.add(c); this.keyJump = true; this.syncHeld(); }
+      else if (downKeys.includes(c)) { if (!ev.repeat) this.slideTap = true; this.keyDowns.add(c); this.keyDown = true; this.syncDown(); }
       else if (c === 'KeyR' && !ev.repeat && engine.state !== 'menu') engine.restart();
       else if (c === 'KeyP' || c === 'Escape') engine.togglePause();
       else if (c === 'KeyM') engine.toggleMute();
@@ -2214,13 +2269,14 @@ class InputManager {
       }
     }, { passive: false });
     window.addEventListener('keyup', ev => {
-      const c = ev.code; if (jumpKeys.includes(c)) { this.keyJump = false; this.syncHeld(); } else if (downKeys.includes(c)) { this.keyDown = false; this.syncDown(); }
+      const c = ev.code; if (jumpKeys.includes(c)) { this.keyJumps.delete(c); this.keyJump = !!this.keyJumps.size; this.syncHeld(); } else if (downKeys.includes(c)) { this.keyDowns.delete(c); this.keyDown = !!this.keyDowns.size; this.syncDown(); }
     });
-    window.addEventListener('blur', () => { this.keyJump = this.keyDown = this.touchJump = this.touchDown = false; this.syncHeld(); this.syncDown(); });
+    window.addEventListener('blur', () => { this.clear(); if (engine.state === 'play' && !engine.paused) engine.togglePause(); });
     // on-screen buttons
     const bind = (el, onDown, onUp) => {
-      const down = ev => { ev.preventDefault(); this.isTouch = this.isTouch || ev.pointerType === 'touch'; engine.audio.unlock(); try { el.setPointerCapture(ev.pointerId); } catch (e) {} el.classList.add('on'); onDown(); };
-      const up = ev => { ev.preventDefault(); el.classList.remove('on'); onUp(); };
+      const pointers = new Set(); this.buttonPtrs.set(el, pointers);
+      const down = ev => { ev.preventDefault(); if(engine.state !== 'play' || engine.paused || pointers.has(ev.pointerId)) return; this.isTouch = this.isTouch || ev.pointerType === 'touch'; engine.audio.unlock(); try { el.setPointerCapture(ev.pointerId); } catch (e) {} pointers.add(ev.pointerId); el.classList.add('on'); onDown(); };
+      const up = ev => { ev.preventDefault(); if(!pointers.delete(ev.pointerId) || pointers.size) return; el.classList.remove('on'); onUp(); };
       el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
       el.addEventListener('contextmenu', e => e.preventDefault());
     };
@@ -2230,14 +2286,21 @@ class InputManager {
     const cv = engine.canvas; this.canvasPtrs = new Set();
     cv.addEventListener('pointerdown', ev => {
       ev.preventDefault(); engine.audio.unlock(); if (ev.pointerType === 'touch') { this.isTouch = true; engine.ui.showTouch(); }
-      if (engine.state === 'play' && !engine.paused) { this.canvasPtrs.add(ev.pointerId); this.pressJump('tap'); this.syncHeld(); }
+      if (engine.state === 'play' && !engine.paused && engine.settings.p.tap) { try { cv.setPointerCapture(ev.pointerId); } catch {} this.canvasPtrs.add(ev.pointerId); this.pressJump('tap'); this.syncHeld(); }
     });
     const cvUp = ev => { this.canvasPtrs.delete(ev.pointerId); this.syncHeld(); };
-    cv.addEventListener('pointerup', cvUp); cv.addEventListener('pointercancel', cvUp); cv.addEventListener('pointerleave', cvUp);
+    cv.addEventListener('pointerup', cvUp); cv.addEventListener('pointercancel', cvUp); cv.addEventListener('lostpointercapture', cvUp); cv.addEventListener('pointerleave', cvUp);
     document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.panel')) return; e.preventDefault(); }, { passive: false });
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('dblclick', e => e.preventDefault());
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) this.isTouch = true;
+  }
+  clear() {
+    this.keyJumps.clear(); this.keyDowns.clear();
+    this.keyJump = this.keyDown = this.touchJump = this.touchDown = this.slideTap = false;
+    this.canvasPtrs.clear(); for(const [el,pointers] of this.buttonPtrs){pointers.clear();el.classList.remove('on');}
+    this.syncHeld();this.syncDown();const i=this.e.world?.input;
+    if(i) i.jumpPressed=i.jumpHeld=i.downTap=i.down=false;
   }
   syncHeld() { this.jumpHeld = !!(this.keyJump || this.touchJump || (this.canvasPtrs && this.canvasPtrs.size)); }
   syncDown() { this.down = !!(this.keyDown || this.touchDown); }
@@ -2300,7 +2363,7 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { arena:$('arena'), dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
+    this.el = { settings:$('settings'),trainingDone:$('trainingDone'),arena:$('arena'), dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
@@ -2401,12 +2464,12 @@ class UIManager {
   }
   show(name) {
     this.screen = name;
-    for (const k of ['menu', 'how', 'pause', 'over', 'dojo', 'arena']) this.el[k].hidden = k !== name;
+    for (const k of ['menu', 'how', 'pause', 'over', 'dojo', 'arena', 'settings', 'trainingDone']) this.el[k].hidden = k !== name;
     const playing = name === null || name === 'pause' || name === 'over';
     this.el.hud.hidden = !playing && name !== null; if (name === null) this.el.hud.hidden = false;
     if (name === 'menu' || name === 'how') this.el.hud.hidden = true;
-    this.updateTouch(); this.refreshStats();
-    const focusMap = { arena:'aPlay', dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
+    this.updateTouch(); this.refreshStats(); this.e.training?.update();
+    const focusMap = { settings:'bSettingsBack',trainingDone:'bTrainingMenu',arena:'aPlay', dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play' && !this.e.paused; this.el.touch.classList.toggle('on', on); }
@@ -2425,7 +2488,10 @@ class UIManager {
     const race=this.e.world?.arena;
     this.$('raceClock').hidden=!race;
     if (race) this.$('hBest').textContent=race.best?.score || 0;
+    const training=!!this.e.world?.training;
+    this.el.hud.setAttribute('data-training',String(training));
     this.$('hMode').hidden = !(this.e.world && this.e.world.daily);
+    this.$('hMode').textContent='HARIAN';
     const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
   }
   hud(score) {
@@ -3125,7 +3191,7 @@ class Arena {
     $('aGhost').disabled=!row;
     $('aRival').hidden=!row;
     $('aRival').textContent=row?'Ghost '+(row===this.best?'sendiri':row.name)+' · '+row.score+' poin · '+row.day.slice(5).split('-').reverse().join('/'):'';
-    $('aGuide').textContent=row?'Ninja biru mengikuti rekaman lawan. Ghost tidak bisa menabrakmu.':'Main sekali untuk merekam ghost sendiri. Kirim skor hanya kalau kamu mau.';
+    $('aGuide').textContent=row?'Ninja biru mengikuti rekaman lawan. Ghost tidak bisa menabrakmu.'+(row.day!==raceDay()?' Tantangan lama: hanya latihan, tidak masuk peringkat.':''):'Main sekali untuk merekam ghost sendiri. Kirim skor hanya kalau kamu mau.';
     if(this.entries) for(const item of this.entries) item.button.setAttribute('aria-pressed',String(item.code===row?.code));
   }
   async open(code) {
@@ -3166,10 +3232,10 @@ class Arena {
       $('aGuide').textContent='Pakai 1–14 huruf Latin, angka, spasi, - atau _. Awali dengan huruf atau angka.';$('aName').focus();return;
     }
     Store.set('ns_alias',name);
-    this.run(target?target.day:this.day,target);
+    this.run(target?target.day:raceDay(),target);
   }
   run(day,target) {
-    const e=this.e;this.seq++;e.audio.unlock();
+    const e=this.e;this.seq++;e.input.clear();e.audio.unlock();
     const w=raceWorld(day,(t,d)=>e.onEvent(t,d)), a=w.arena;
     a.target=target; a.ghost=target?raceWorld(day):null;
     a.best=localRace(day); a.name=Store.get('ns_alias','Ninja');
@@ -3178,7 +3244,7 @@ class Arena {
     e.ui.show(null); e.lastTs=performance.now();this.clock(a);
   }
   clock(a) {
-    const label=Math.ceil((RACE_TICKS-a.tape.length)/120)+' dtk'+(a.target?' · Target '+a.target.score:'');
+    const label=Math.max(0,Math.ceil((RACE_TICKS-a.tape.length)/120))+' dtk'+(a.target?' · Target '+a.target.score:'');
     if(label!==a.label){a.label=label;this.$('raceClock').textContent='ARENA · '+label;}
   }
   step(w) {
@@ -3190,7 +3256,7 @@ class Arena {
   }
   finish(w, complete) {
     const a=w.arena, e=this.e, row={day:a.day,score:w.score,meters:Math.floor(w.player.x/10),tape:a.tape,name:a.name};
-    const valid=!w.practice&&!w.invincible&&validTape(a.tape)&&a.day===this.day;
+    const valid=!w.practice&&!w.invincible&&validTape(a.tape)&&a.day===raceDay();
     const improved=valid&&betterRace(row,a.best);
     if(improved){Store.set('ns_race1',row);a.best=row;}
     a.result=valid?row:null;
@@ -3198,7 +3264,7 @@ class Arena {
     e.overInfo={daily:null,cp:null,causeName:complete?'Waktu habis':TRAP_NAMES[w.dead.cause]||w.dead.cause,
       score:w.score,best:a.best?.score||0,deaths:row.meters,newBest:improved,
       msg:vs+(complete?'60 detik tuntas!':row.meters+' m di Arena')};
-    e.replayT=0;
+    e.replayT=0;e.input.clear();
     if(complete){e.state='over';e.overT=0;e.deathAnim=null;e.ui.gameOver(e.overInfo);}
   }
   result(w) {
@@ -3215,6 +3281,7 @@ class Arena {
   }
   async submit(row,over) {
     if(!row)return;
+    if(row.day!==raceDay()){this.$(over?'resultMsg':'aStatus').textContent='Hari Arena sudah berganti. Main Arena hari ini untuk mengirim skor.';return;}
     const $=this.$,seq=this.seq,btn=$(over?'bPost':'aPostBest'), status=$(over?'resultMsg':'aStatus');
     btn.disabled=true;status.textContent='Memeriksa rekaman…';
     const reply=await this.api('',{...row,runner:this.runner()});
@@ -3243,6 +3310,66 @@ class Arena {
   }
 }
 
+// ---------------- Mobile controls + guided practice ----------------
+const CONTROL_DEFAULT={side:'right',size:'normal',tap:true,contrast:false,motion:false};
+class ControlSettings {
+  constructor(e){
+    this.e=e;this.$=id=>document.getElementById(id);
+    const p=Store.get('ns_control_v1',{})||{};
+    this.p={side:p.side==='left'?'left':'right',size:['small','normal','large'].includes(p.size)?p.size:'normal',tap:p.tap!==false,contrast:p.contrast===true,motion:p.motion===true};
+    const on=(id,fn)=>this.$(id).addEventListener('click',fn);
+    on('bSettings',()=>this.open('menu'));on('bPSettings',()=>this.open('pause'));on('bSettingsBack',()=>this.close());
+    for(const [id,key,value] of [['pLeft','side','left'],['pRight','side','right'],['pSmall','size','small'],['pNormal','size','normal'],['pLarge','size','large']]) on(id,()=>this.set(key,value));
+    for(const [id,key] of [['pTap','tap'],['pContrast','contrast'],['pMotion','motion']]) on(id,()=>this.set(key,!this.p[key]));
+    on('pReset',()=>{this.p={...CONTROL_DEFAULT};this.save();});
+    this.media=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+    this.media?.addEventListener?.('change',()=>this.apply());
+    this.apply();
+  }
+  set(k,v){this.p[k]=v;this.save();}
+  save(){Store.set('ns_control_v1',this.p);this.apply();}
+  apply(){
+    const p=this.p,$=this.$;
+    for(const id of ['touch','controlPreview'])for(const key of ['side','size','contrast']) $(id).setAttribute('data-'+key,String(p[key]));
+    for(const [id,on] of [['pLeft',p.side==='left'],['pRight',p.side==='right'],['pSmall',p.size==='small'],['pNormal',p.size==='normal'],['pLarge',p.size==='large']]) $(id).setAttribute('aria-pressed',String(on));
+    for(const [id,on] of [['pTap',p.tap],['pContrast',p.contrast],['pMotion',p.motion||!!this.media?.matches]]){$(id).textContent=on?'ON':'OFF';$(id).setAttribute('aria-pressed',String(on));}
+    $('pMotion').disabled=!!this.media?.matches;
+    this.e.reduced=p.motion||!!this.media?.matches;
+    $('settingsStatus').textContent=Store.persisted('ns_control_v1')?'Setelan tersimpan di browser ini.':'Setelan berlaku di perangkat ini; penyimpanan belum terkonfirmasi.';
+  }
+  open(from){this.from=from;this.e.input.clear();this.apply();this.e.ui.show('settings');}
+  close(){this.e.ui.show(this.from==='pause'?'pause':'menu');}
+}
+const TRAINING_TASKS=[['jump','Lompat sekali','Tekan LOMPAT atau Spasi.'],['double','Lompat ganda','Tekan lompat lagi sebelum menyentuh tanah.'],['slide','Nunduk','Saat di tanah, tahan NUNDUK atau panah bawah.']];
+class Training {
+  constructor(e){
+    this.e=e;this.$=id=>document.getElementById(id);
+    this.$('bTraining').addEventListener('click',()=>this.start());
+    this.$('bTrainingAgain').addEventListener('click',()=>this.start());
+    this.$('bTrainingMenu').addEventListener('click',()=>e.toMenu());
+  }
+  start(){
+    const e=this.e;e.input.clear();e.audio.unlock();
+    const w=new World(1,{noDirector:true,speed:100,listener:(t,d)=>e.onEvent(t,d)});
+    w.practice=true;w.training={step:0};e.world=w;e.particles.clear();
+    e.acc=e.shake=e.hitstop=e.zoneIdx=e.captureTime=e.ringCount=0;e.camX=e.prevCam=w.player.x-e.playerSX;
+    e.bestAnnounced=true;e.state='play';e.paused=false;e.lastTs=performance.now();e.ui.show(null);
+  }
+  event(t){
+    const a=this.e.world.training;
+    if(TRAINING_TASKS[a.step]?.[0]!==t)return;
+    a.step++;this.update();
+  }
+  update(){
+    const a=this.e.world?.training, task=a&&TRAINING_TASKS[a.step],$=this.$;
+    $('trainingTip').hidden=!task||this.e.state!=='play'||this.e.paused||this.e.ui.screen!==null;
+    if(task){$('trainingStep').textContent=(a.step+1)+'/3 · '+task[1];$('trainingText').textContent=task[2];}
+  }
+  finish(){
+    const e=this.e;e.input.clear();e.state='over';e.paused=false;e.overT=0;e.audio.play('best');e.ui.show('trainingDone');
+  }
+}
+
 // ---------------- GameEngine ----------------
 class GameEngine {
   constructor() {
@@ -3255,9 +3382,9 @@ class GameEngine {
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.cursedUi = false; this.ring = []; this.ringIdx = 0; this.ringN = 48; this.replayT = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false;
     this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) });
-    this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
+    this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => {this.input.clear();if(this.state==='play'&&!this.paused)this.togglePause();setTimeout(() => this.resize(), 120);});
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play' && !this.paused) this.togglePause(); });
-    this.r = this.makeRenderCtx(); this.arena = new Arena(this); this.ui.show('menu'); this.arena.boot();
+    this.r = this.makeRenderCtx(); this.arena = new Arena(this); this.settings = new ControlSettings(this); this.training = new Training(this); this.ui.show('menu'); this.arena.boot();
     this.loop = ts => { this.frame(ts); requestAnimationFrame(this.loop); }; requestAnimationFrame(this.loop);
   }
   resize() {
@@ -3280,14 +3407,15 @@ class GameEngine {
     this.world = new World(seed, { habits: this.scores.habits, listener: (t, d) => this.onEvent(t, d) });
     this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.timeScale = 1; this.camX = this.prevCam = this.world.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
   }
-  start() { this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.dojo.begin(this.world); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
+  start() { this.input.clear(); this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.dojo.begin(this.world); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
   fresh() {
+    if(this.world?.training)return this.training.start();
     const race = this.world?.arena;
-    if (race) return this.arena.run(race.day, race.target);
+    if (race) return this.arena.run(race.target?race.day:raceDay(), race.target);
     if (this.world && this.world.daily) this.startDaily(); else this.start(); }
   /** Daily challenge: seed from today's date and neutral habits, so everyone gets the same course. */
   startDaily() {
-    this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key; this.dojo.begin(w);
+    this.input.clear(); this.audio.unlock(); const key = Daily.key(); const w = new World(Daily.seed(key), { habits: { seen: {} }, listener: (t, d) => this.onEvent(t, d) }); w.daily = key; this.dojo.begin(w);
     const st = Daily.stats(); st.runs++; Daily.save(st);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
@@ -3297,24 +3425,23 @@ class GameEngine {
   continueSaved() { const cp = this.savedCheckpoint(); if (cp) this.resume(cp); else this.start(); }
   /** Rebuild the run from a checkpoint: same seed, director state restored, so the course after it is identical. */
   resume(cp) {
-    this.audio.unlock();
+    this.input.clear(); this.audio.unlock();
     const w = new World(cp.seed, { habits: cp.habits, listener: (t, d) => this.onEvent(t, d) }); w.director.restore(cp.dir);
     w.player.x = w.player.prevX = cp.x - 36; w.coins = cp.coins; w.bonus = cp.bonus || 0; w.bossesBeaten = cp.bosses || 0; w.daily = cp.daily || null; w.checkpoint = cp; w.practice = !!cp.practice; this.dojo.begin(w, true);
     const shrine = new Checkpoint(w, cp.x); shrine.st = 'on'; shrine.stT = 9; shrine.trapType = 'checkpoint'; w.obstacles.push(shrine);
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = Math.floor(w.player.x / ZONE_LEN); this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('LANJUT DARI ' + Math.floor(cp.x / 10) + ' m', 1.2);
   }
-  toMenu() { this.arena.seq++; this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
+  toMenu() { this.input.clear(); this.arena.seq++; this.zoneIdx = 0; this.state = 'menu'; this.paused = false; this.world = new World(1, { noDirector: true, listener: (t, d) => this.onEvent(t, d) }); this.particles.clear(); this.ui.show('menu'); }
   togglePause() {
     if (this.state !== 'play') return; this.paused = !this.paused; if (this.paused) this.dojo.record(this.world, 'pause'); this.ui.show(this.paused ? 'pause' : null); this.lastTs = performance.now(); this.acc = 0;
-    this.input.keyJump = this.input.keyDown = this.input.touchJump = this.input.touchDown = this.input.slideTap = false;
-    this.input.canvasPtrs.clear(); this.input.syncHeld(); this.input.syncDown();
-    this.world.input.jumpPressed = this.world.input.downTap = false;
+    this.input.clear();
   }
   toggleMusic() { this.scores.music = !this.scores.music; this.music.on = this.scores.music; this.scores.save(); this.ui.refreshStats(); this.audio.unlock(); }
   toggleMute() { this.scores.muted = !this.scores.muted; this.audio.muted = this.scores.muted; this.scores.save(); this.ui.refreshStats(); if (!this.audio.muted) { this.audio.unlock(); this.audio.play('ui'); } }
   // ---- events from the simulation: sound, particles, juice ----
   onEvent(t, d) {
+    if(this.world.training)this.training.event(t);
     if (['coin','bossDown','checkpoint','death'].includes(t)) this.dojo.record(this.world, t, d.x);
     if (t === 'checkpoint' && this.world.practice) d.cp.practice = true;
     const A = this.audio, P = this.particles, w = this.world;
@@ -3336,7 +3463,7 @@ class GameEngine {
       case 'thudSmall': A.play('land'); break;
       case 'creak': A.tone && A.tone('sawtooth', 120, 80, 0.3, 0.12); break;
       case 'click': A.play('click'); break;
-      case 'checkpoint': [784, 988, 1175].forEach((f, i) => A.tone('triangle', f, f, 0.18, 0.2, i * 0.09)); if (!this.world.daily) Store.set('ns_cp', d.cp); this.ui.toast('CEK POIN ' + Math.floor(d.x / 10) + (w.daily ? ' m • HARIAN' : ' m TERSIMPAN'), 1.6);
+      case 'checkpoint': [784, 988, 1175].forEach((f, i) => A.tone('triangle', f, f, 0.18, 0.2, i * 0.09)); if (!this.world.daily && !w.practice) Store.set('ns_cp', d.cp); this.ui.toast('CEK POIN ' + Math.floor(d.x / 10) + (w.daily ? ' m • HARIAN' : ' m TERSIMPAN'), 1.6);
         for (let i = 0; i < 18; i++) P.spawn({ x: d.x + 9, y: GY - 28, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: 0.8, col: pick(Math.random, ['#f2b632', '#ffffff', '#d8342c']), size: 1, g: 160 }); break;
       case 'drum': A.play('drum'); this.shake = Math.max(this.shake, 2); break;
       case 'boing': A.play('bounce'); break;
@@ -3358,11 +3485,13 @@ class GameEngine {
   floatText(x, y, text, col) { this.particles.spawn({ x, y, vy: -30, life: 0.7, col: 'rgba(0,0,0,0)', size: 0, text, tcol: col }); }
   onDeath(d, silent) {
     const w = this.world, sm = this.scores, score = w.score, distM = Math.floor(w.player.x / 10);
+    this.input.clear();
     this.state = 'dying'; this.dieT = 0; this.hitstop = silent ? 0 : 0.11; this.shake = 5; this.deathAnim = {
       startX: w.player.x, startY: w.player.y, effect: IMPACTS[d.cause] || IMPACTS.spike,
       type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
     if (!silent) { this.audio.play(d.anim === 'burnt' ? 'explode' : 'hit'); this.audio.play('death'); }
     if(w.arena) { this.arena.finish(w,false); this.ui.refreshStats(); this.replayT=0; return; }
+    if(w.practice){this.overInfo={daily:null,cp:null,causeName:TRAP_NAMES[d.cause]||d.cause,score,best:sm.best,deaths:sm.deaths,newBest:false,msg:'Latihan · rekor dan progres tidak berubah.'};this.replayT=0;return;}
     sm.deaths++; const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
     // persist habits learned this run (Trap Director reads them next run)
     const H = sm.habits, RH = w.runHabits; for (const k of ['coinSeen', 'coinTaken', 'jumps', 'earlyJumps', 'slides', 'signsPassed']) H[k] = Math.min(5000, (H[k] || 0) + (RH[k] || 0));
@@ -3388,7 +3517,7 @@ class GameEngine {
     if (this.state === 'menu') { this.menuT += dt; w.input.jumpHeld = false; w.speed = 90; w.player.anim += dt * 0.7; w.player.x += 70 * dt; this.camX = w.player.x - this.LW * 0.3; this.prevCam = this.camX; this.particles.update(dt); }
     else if (this.state === 'play' && !this.paused) {
       this.input.feed(w); this.acc += dt; let n = 0;
-      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; if(w.arena) this.arena.step(w); else w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if (w.dead || this.state !== 'play') { this.acc = 0; break; } }
+      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; if(w.arena) this.arena.step(w); else w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if(w.training?.step===TRAINING_TASKS.length)this.training.finish(); if (w.dead || this.state !== 'play') { this.acc = 0; break; } }
       this.particles.update(dt);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
         if (w.arena) this.arena.clock(w.arena); else this.dojo.record(w);
@@ -3398,7 +3527,7 @@ class GameEngine {
       if (this.hitstop > 0) this.hitstop -= dt;
       else { this.dieT += dt; const sdt = dt * (this.dieT < 0.5 ? 0.35 : 1); this.updateDeathAnim(sdt); this.particles.update(sdt); }
       if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; this.ui.gameOver(this.overInfo); }
-    } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); this.drawReplay(dt); }
+    } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); if(!w.training)this.drawReplay(dt); }
     this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
     { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.el.toast.hidden = true; this.ui.toastT = 0; this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
