@@ -286,7 +286,6 @@ body{font-family:var(--body);font-size:16px}
 #settingsStatus{margin:0}
 @media (orientation:portrait) and (max-height:680px){#trainingTip{top:calc(env(safe-area-inset-top,0px) + 64px)}#touch[data-size=large] .tb{height:17vh;max-height:110px}}
 @media (orientation:landscape) and (max-height:500px){#trainingTip{top:calc(env(safe-area-inset-top,0px) + 52px);width:min(50%,340px);padding:6px}#touch[data-size=large] .tb{height:19vh;max-width:148px;border-radius:14px}}
-
 /* Stage 6: four chapter campaign */
 #bStory{color:#2a202a;background:#8fd2a0;box-shadow:inset -4px -4px #4e9164,inset 4px 4px #c9f4cf,0 0 0 3px var(--ink),4px 4px 0 3px var(--ink)}
 .storyPanel{width:510px;text-align:left;display:flex;flex-direction:column;gap:12px;max-width:min(510px,100%);padding:16px 18px}
@@ -315,14 +314,28 @@ body{font-family:var(--body);font-size:16px}
 #storyResultChapter{color:var(--muted);font-size:15px}
 #storyResultText{font-size:18px;line-height:1.4;margin:0}
 #storyResultStat{font-size:14px;color:#9edcad}
-#storyHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(10px,env(safe-area-inset-left,0px));width:clamp(145px,47vw,260px);font-size:14px;line-height:1.3;background:#100e20df;color:var(--paper);padding:6px 9px;border:2px solid #e1c17c}
-#storyHud b,#storyHud span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#storyHud b{font:10px/1.5 var(--pixel);color:var(--gold)}
-#storyHudInfo{margin:3px 0 5px}
-#storyHud .storyTrack{height:5px}
-#hud[data-story=true] #hudL,#hud[data-story=true] .hudbtns .hudbox,#hud[data-story=true] #route{visibility:hidden}
-@media(max-width:365px){.storyPanel{padding:13px 10px;gap:9px}.storyCard{gap:5px;padding:7px 5px}.storyCard b{font-size:14px}.storySeal{flex-basis:24px;height:29px}#menu .row:nth-child(3) .btn{font-size:11px;padding:12px 10px}.storyHead .btn{padding:11px 9px}#storyHud{padding:5px;font-size:12px}}
-@media(orientation:landscape) and (max-height:500px){.storyPanel{width:620px;gap:8px}.storyCard{min-height:62px;padding:6px}.storyDetail{padding:8px}.storyDetail p{margin:4px 0}.storyHead h2{margin:0 0 4px}}
+@media(max-width:365px){.storyPanel{padding:13px 10px;gap:9px}.storyCard{gap:5px;padding:7px 5px}.storyCard b{font-size:14px}.storySeal{flex-basis:24px;height:29px}#menu .row:nth-child(3) .btn{font-size:11px;padding:12px 10px}.storyHead .btn{padding:11px 9px}}
+@media(max-height:660px){.storyPanel{gap:8px}.storyCard{min-height:62px;padding:6px}.storyDetail{padding:8px}.storyDetail p{margin:4px 0}}
+#quest{--accent:#97e7b7;background:radial-gradient(ellipse at 50% 32%,#2c2845,#100d1e 75%);padding: max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.questWrap.panel{background:none;border:none;box-shadow:none;padding:0;max-height:100%;max-width:100%;width:440px;display:grid;gap:7px;justify-items:center;align-items:center}
+#questBoard{image-rendering:pixelated;touch-action:none;display:block;width:auto;max-width:100%;height:min(53vh,540px,115vw);height:min(115vw,540px,calc(100dvh - 273px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-height:228px;aspect-ratio:21/26}
+.qHead{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}
+#qTitle{font-size:18px;line-height:1.25;color:var(--accent);font-weight:bold}
+#qCount{font-size:14px;color:var(--paper)}
+.qControls{display:grid;justify-items:center;gap:6px;width:100%}
+#qRule{font-size:14px;line-height:1.28;color:#e2deed;max-width:400px}
+#qNote{font-size:14px;color:var(--gold);font-weight:bold;min-height:19px}
+.qButtons,.qActions{display:flex;justify-content:center;gap:6px;width:100%}
+#quest button{box-sizing:border-box;border:1px solid #645979;border-radius:5px;background:#28233d;color:var(--paper);font:700 14px var(--body);padding:0 12px;min-height:41px;touch-action:manipulation;cursor:pointer;box-shadow:inset 0 -3px #100e22}
+#quest .qButtons button{background:var(--accent);color:#17142c;box-shadow:inset 0 -4px #20183940;min-height:51px;font:bold 24px sans-serif;flex:1;padding:0;border:0}
+#quest #qDir4{font:bold 14px var(--body);flex:1.6;background:var(--gold)}
+#quest button:disabled{opacity:.5}
+#quest button:active{transform:translateY(2px);box-shadow:none}
+@media(orientation:landscape) and (min-width:560px){
+ .questWrap.panel{grid-template-columns:auto 1fr;grid-template-rows:auto auto;width:min(95vw,930px);gap:12px 20px}
+ #questBoard{grid-row:1/3;grid-column:1;height:min(91vh,49vw,650px);height:min(calc(100dvh - 28px - env(safe-area-inset-bottom)),49vw,650px)}
+ .qHead{align-self:end}.qControls{align-self:start;gap:10px}
+}
 </style>
 
 </head>
@@ -332,7 +345,6 @@ body{font-family:var(--body);font-size:16px}
 
   <div id="hud" hidden>
     <span id="raceClock" hidden></span>
-    <div id="storyHud" hidden><b id="storyHudTitle"></b><span id="storyHudInfo"></span><div class="storyTrack"><i id="storyHudFill"></i></div></div>
     <div class="hudbox" id="hudL"><span class="hudmode" id="hMode" hidden>HARIAN</span><span class="k">SKOR</span> <span id="hScore">0</span><br><span class="k">TERBAIK</span> <span id="hBest">0</span></div>
     <div class="hudbtns">
       <div class="hudbox" style="margin-right:4px"><span class="k">MATI</span> <span id="hDeaths">0</span></div>
@@ -378,10 +390,10 @@ body{font-family:var(--body);font-size:16px}
       <header class="storyHead"><div><h2>EMPAT SEGEL</h2><span id="storyCount"></span></div><button class="btn ghost" id="storyBack">MENU</button></header>
       <div class="storyTrack"><i id="storyMeter"></i></div>
       <div class="storyGrid">
-        <button class="storyCard" id="storyCh0" style="--accent:#8fcf94"><span class="storySeal">一</span><span><small>BAB 01</small><b>Segel Desa</b><em id="storyStatus0">TERBUKA</em></span></button>
-        <button class="storyCard" id="storyCh1" style="--accent:#ffb76b"><span class="storySeal">二</span><span><small>BAB 02</small><b>Festival Tipuan</b><em id="storyStatus1">TERKUNCI</em></span></button>
-        <button class="storyCard" id="storyCh2" style="--accent:#bfe4f8"><span class="storySeal">三</span><span><small>BAB 03</small><b>Janji di Salju</b><em id="storyStatus2">TERKUNCI</em></span></button>
-        <button class="storyCard" id="storyCh3" style="--accent:#79dbd3"><span class="storySeal">四</span><span><small>BAB 04</small><b>Rahasia Karang</b><em id="storyStatus3">TERKUNCI</em></span></button>
+        <button class="storyCard" id="storyCh0" style="--accent:#8fcf94"><span class="storySeal">一</span><span><small>BAB 01</small><b>Surat yang Sobek</b><em id="storyStatus0">TERBUKA</em></span></button>
+        <button class="storyCard" id="storyCh1" style="--accent:#ffb76b"><span class="storySeal">二</span><span><small>BAB 02</small><b>Sandi Lentera</b><em id="storyStatus1">TERKUNCI</em></span></button>
+        <button class="storyCard" id="storyCh2" style="--accent:#bfe4f8"><span class="storySeal">三</span><span><small>BAB 03</small><b>Ingatan Es</b><em id="storyStatus2">TERKUNCI</em></span></button>
+        <button class="storyCard" id="storyCh3" style="--accent:#79dbd3"><span class="storySeal">四</span><span><small>BAB 04</small><b>Pintu Air</b><em id="storyStatus3">TERKUNCI</em></span></button>
       </div>
       <div class="storyDetail">
         <h3 id="storyChapter"></h3><p id="storyPlot"></p><b id="storyBoss"></b><span id="storyAttempts"></span>
@@ -397,10 +409,22 @@ body{font-family:var(--body);font-size:16px}
       <div class="row">
         <button class="btn red" id="storyNext" hidden>BAB BERIKUTNYA</button>
         <button class="btn red" id="storyRetry">ULANG BAB</button>
-        <button class="btn" id="storyRetryFresh" hidden>DARI AWAL</button>
-        <button class="btn" id="storyReplay" hidden>MAIN LAGI</button>
         <button class="btn ghost" id="storyMapBack">PETA</button>
-        <button class="btn ghost" id="storyResultMenu">MENU</button>
+      </div>
+    </section>
+  </div>
+  <div class="layer" id="quest" hidden>
+    <section class="panel questWrap" aria-label="Petualangan Empat Segel">
+      <header class="qHead"><div><div id="qTitle"></div><div id="qCount"></div></div><button id="qBack">Peta</button></header>
+      <canvas id="questBoard" width="210" height="260" aria-label="Geser untuk bergerak, ketuk ninja untuk menunggu"></canvas>
+      <div class="qControls">
+        <div id="qRule"></div>
+        <div id="qNote" aria-live="polite"></div>
+        <div class="qButtons">
+          <button id="qDir3" aria-label="Kiri">←</button><button id="qDir0" aria-label="Atas">↑</button>
+          <button id="qDir4">Tunggu</button><button id="qDir2" aria-label="Bawah">↓</button><button id="qDir1" aria-label="Kanan">→</button>
+        </div>
+        <div class="qActions"><button id="qUndo">Mundur</button><button id="qHelp">Petunjuk</button><button id="qRetry">Ulang</button></div>
       </div>
     </section>
   </div>
@@ -470,7 +494,7 @@ body{font-family:var(--body);font-size:16px}
         <li>Setiap jebakan punya cara lolos. Mati itu belajar.</li>
         <li>Di Arena, raih skor tertinggi dalam 60 detik tanpa cek poin. Satu poin per meter, 10 per koin, 200 per bos. Skor dan koin Arena terpisah dari Dojo.</li>
         <li>Lawan ghost sendiri atau pilih nama di peringkat. Kirim skor untuk membuat tautan tantangan. Simpan GIF merekam detik terakhir di semua mode.</li>
-        <li>Di Cerita, pulihkan empat segel. Cek poin sebelum bos dan bab yang sudah selesai tersimpan terpisah dari mode lain.</li>
+        <li>Di Cerita, geser di papan atau pakai tombol arah. Petak merah berbahaya di akhir langkah. Ketuk ninja untuk menunggu.</li>
         <li>Buka Dojo untuk membeli skin, melihat misi dan prestasi. Tiap 100 XP menaikkan level.</li>
         <li>5 m baru memberi 1 XP, tiap 100 m memberi 2 koin. Koin lintasan memberi 1 koin dan 3 XP, bos memberi 10 koin dan 50 XP. Mengulang dari cek poin tidak menggandakan hadiah.</li>
         <li>Jebakan makin pintar membaca kebiasaanmu.</li>
@@ -2317,8 +2341,8 @@ class InputManager {
     window.addEventListener('keydown', ev => {
       if (engine.ui.screen === 'settings') { if (ev.code === 'Escape') engine.settings.close(); return; }
       if (engine.ui.screen === 'trainingDone') { if (ev.code === 'Escape') engine.toMenu(); else if (ev.code === 'KeyR') engine.training.start(); return; }
-      if(engine.ui.screen==='storyMap'){if(ev.code==='Escape')engine.toMenu();return;}
-      if(engine.ui.screen==='storyResult'){if(ev.code==='Escape')engine.story.mapFromRun();else if(ev.code==='KeyR'&&!ev.repeat)engine.story.retry();return;}
+      if(engine.ui.screen==='quest'){engine.story.key(ev);return;}
+      if(['storyMap','storyResult'].includes(engine.ui.screen)){if(ev.code==='Escape')engine.toMenu();return;}
       if (engine.ui.screen === 'arena' || engine.ui.screen === 'dojo' || engine.ui.screen === 'how') {
         if (ev.code === 'Escape') engine.ui.show('menu');
         return;
@@ -2435,7 +2459,7 @@ function deathMessage(ctx, rng) {
 class UIManager {
   constructor(engine) {
     this.e = engine; const $ = id => document.getElementById(id); this.$ = $;
-    this.el = { storyMap:$('storyMap'),storyResult:$('storyResult'),settings:$('settings'),trainingDone:$('trainingDone'),arena:$('arena'), dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
+    this.el = { quest:$('quest'),storyMap:$('storyMap'),storyResult:$('storyResult'),settings:$('settings'),trainingDone:$('trainingDone'),arena:$('arena'), dojo: $('dojo'), menu: $('menu'), how: $('how'), pause: $('pause'), over: $('over'), hud: $('hud'), touch: $('touch'), toast: $('toast') };
     const click = (id, fn) => $(id).addEventListener('click', ev => { ev.preventDefault(); engine.audio.unlock(); engine.audio.play('ui'); fn(); });
     click('bStart', () => engine.start()); click('bHow', () => this.show('how')); click('bHowBack', () => this.show('menu'));
     click('bSound', () => engine.toggleMute()); click('bMusic', () => engine.toggleMusic()); click('bMute', () => engine.toggleMute());
@@ -2536,12 +2560,12 @@ class UIManager {
   }
   show(name) {
     this.screen = name;
-    for (const k of ['menu', 'how', 'pause', 'over', 'dojo', 'arena', 'settings', 'trainingDone','storyMap','storyResult']) this.el[k].hidden = k !== name;
+    for (const k of ['menu', 'how', 'pause', 'over', 'dojo', 'arena', 'settings', 'trainingDone','storyMap','storyResult','quest']) this.el[k].hidden = k !== name;
     const playing = name === null || name === 'pause' || name === 'over';
     this.el.hud.hidden = !playing && name !== null; if (name === null) this.el.hud.hidden = false;
     if (name === 'menu' || name === 'how') this.el.hud.hidden = true;
     this.updateTouch(); this.refreshStats(); this.e.training?.update();
-    const focusMap = {storyMap:'storyBack',storyResult:'storyMapBack',settings:'bSettingsBack',trainingDone:'bTrainingMenu',arena:'aPlay', dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
+    const focusMap = {storyMap:'storyBack',storyResult:'storyNext',settings:'bSettingsBack',trainingDone:'bTrainingMenu',arena:'aPlay', dojo:'bShop', menu: 'bStart', over: 'bRetry2', pause: 'bResume', how: 'bHowBack' }; if (focusMap[name]) { try { this.$(focusMap[name]).focus({ preventScroll: true }); } catch (e) {} }
   }
   showTouch() { this.e.input.isTouch = true; this.updateTouch(); }
   updateTouch() { const on = this.e.input.isTouch && this.e.state === 'play' && !this.e.paused; this.el.touch.classList.toggle('on', on); }
@@ -2557,7 +2581,6 @@ class UIManager {
     const saved = this.e.savedCheckpoint(); this.$('bContinue').hidden = !saved; if (saved) this.$('bContinue').textContent = 'LANJUT ' + Math.floor(saved.x / 10) + ' m';
     const ds = Daily.stats(); this.$('bDaily').textContent = 'HARIAN ' + Daily.label();
     this.$('mDaily').textContent = ds.runs ? 'Hari ini: terjauh ' + ds.best + ' m · mati ' + ds.deaths + 'x · bos ' + Daily.bossText(ds.bosses) : 'Tantangan harian: lintasan sama untuk semua orang';
-    const story=this.e.world?.story;this.el.hud.setAttribute('data-story',String(!!story));this.$('storyHud').hidden=!story;
     const race=this.e.world?.arena;
     this.$('raceClock').hidden=!race;
     if (race) this.$('hBest').textContent=race.best?.score || 0;
@@ -2565,7 +2588,7 @@ class UIManager {
     this.el.hud.setAttribute('data-training',String(training));
     this.$('hMode').hidden = !(this.e.world && this.e.world.daily);
     this.$('hMode').textContent='HARIAN';
-    const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp&&!story?.reached; this.$('bPRetry').textContent = cp||story?.reached ? 'KE CEK POIN' : 'ULANG';
+    const cp = this.e.world && this.e.world.checkpoint; this.$('bPFresh').hidden = !cp; this.$('bPRetry').textContent = cp ? 'KE CEK POIN' : 'ULANG';
   }
   hud(score) {
     if (this.last.score !== score) { this.last.score = score; this.$('hScore').textContent = score; }
@@ -3028,7 +3051,7 @@ function bannerText(c, text, x, y, scale, col) {
 // Paint the encounter in the sky, behind the ninja and obstacles.
 function drawEncounter(c, width, world, reduced) {
   const boss = world.activeBoss, intro = boss && boss.st === 'intro';
-  const z = world.story?world.story.index:Math.floor(world.player.x / ZONE_LEN), local = world.player.x - z * ZONE_LEN;
+  const z = Math.floor(world.player.x / ZONE_LEN), local = world.player.x - z * ZONE_LEN;
   const zone = BIOMES[z % BIOMES.length], style = ZONE_ART[zone.key];
   const progress = intro ? boss.stT / BOSS_INTRO : local / (world.speed * 1.42);
   if (!intro && (!z || progress > 1 || boss)) return;
@@ -3443,146 +3466,300 @@ class Training {
   }
 }
 
-// ---------------- Story: fixed chapters, isolated local campaign ----------------
-const STORY_KEY='ns_story_v1', STORY_CP=2540, STORY_BOSS=2860, STORY_START=180;
+// Empat Segel • turn-based campaign, independent of runner physics and records.
+const STORY_KEY='ns_story_v1';
 const STORY_CHAPTERS=[
-  {title:'Segel Desa',zone:'desa',speed:140,seed:16, color:'#8fcf94',subtitle:'Desa Sawah',plot:'Empat segel penjaga desa telah dicuri. Guru mengirimmu mengejar Tanuki, si pencuri pertama. Hati-hati, bahkan papan petunjuk bisa berbohong.',win:'Tanuki menyerah dan segel pertama kembali. Jejak lentera mengarah ke festival.',traps:[['spike',420,16],['branch',790],['bridge',1190],['sign',1620,'LOMPAT-lie'],['lantern',2120]]},
-  {title:'Festival Tipuan',zone:'matsuri',speed:150,seed:31,color:'#ffb76b',subtitle:'Matsuri Lentera',plot:'Festival menyala tanpa henti. Daruma menyembunyikan segel kedua di tengah petasan dan pengawal palsu. Jangan terjebak oleh pesta.',win:'Daruma kabur. Lentera padam, dan segel menunjukkan arah ke gunung.',traps:[['lantern',430],['petasan',800],['branch',1280],['fakeCoin',1710],['sign',2140,'NUNDUK-lie']]},
-  {title:'Janji di Salju',zone:'salju',speed:165,seed:16,color:'#bfe4f8',subtitle:'Gunung Salju',plot:'Puncak tertutup salju. Yuki-onna menjaga segel ketiga. Bola salju bergerak, dan pijakan yang terlihat aman belum tentu benar.',win:'Yuki-onna membiarkanmu lewat. Tiga segel bersinar menuju laut.',traps:[['spike',430,24],['bolaSalju',820],['expandPit',1270],['branch',1760],['fakeGround',2180]]},
-  {title:'Rahasia Karang',zone:'pantai',speed:180,seed:31,color:'#79dbd3',subtitle:'Pantai Karang',plot:'Segel terakhir berada di tangan Gurita Raksasa. Ombak yang sudah lewat bisa kembali. Lewati penjaga terakhir dan pulangkan keempat segel.',win:'Keempat segel kembali. Desa selamat! Guru tersenyum: ternyata kesabaran adalah jurus terhebatmu.',traps:[['spike',420,24],['ombak',850],['bridge',1370],['expandPit',1810],['branch',2270]]}
+ {title:'Surat yang Sobek',zone:'desa',color:'#97e7b7',actor:'Tanuki',item:'surat',
+ plot:'Adikmu, Nara, hilang setelah membunyikan kentongan tiga kali. Di bawah jendela ada sobekan surat dengan tulisan tangannya. Jejaknya menuju kebun bambu.',
+ rule:'Cari semua surat, lalu ke gerbang. Merah akan disorot setelah langkahmu. Tunggu di tempat aman agar sorot lewat.',
+ mid:'“Aku bukan penculiknya,” bisik Tanuki. “Nara memintaku menjaga jalan ini. Kalau kau benar kakaknya, ambil tiga surat di bawah sorot menaraku.”',
+ win:'Sobekan terakhir berbunyi, “Kak, jangan percaya Guru. Cari lentera yang padam di tengah festival.” Tanuki menyerahkan segel pertama.',
+ rooms:[
+  ['..#G...','1.#..#.','..#..#.','....##.','.#..#..','.#....2','S..##..'],
+  ['..1G#..','.#..#2.','.#.....','...#.#.','.#.#.#.','3#...#.','...S...']]},
+ {title:'Sandi Lentera',zone:'matsuri',color:'#ffc17a',actor:'Daruma',item:'lentera',
+ plot:'Di festival, semua topeng punya wajah yang sama. Nara pernah membuat sandi dari nomor lentera. Satu pesan masih tersisa di balik panggung.',
+ rule:'Nyalakan lentera sesuai nomor. Masuk pusaran ungu untuk pindah ke pasangannya. Salah urutan memadamkan lentera.',
+ mid:'Daruma memukul genderang. “Guru mengunci kami dalam topeng ini. Nyalakan lentera di sela dentumannya, dan aku bisa bicara.” Hindari petak merah.',
+ win:'Di balik topeng, Daruma menyimpan segel kedua dan peta ke gunung. Ada catatan Nara di tepinya. “Es ini merekam suara orang yang berbohong.”',
+ rooms:[
+  ['..2#..G','.#.#.#.','...#..3','P..#..P','...#.#.','.#.#...','S.1#...'],
+  ['P..G..3','.#..#..','.#2.#..','###.###','...1.#.','.#.#.#.','4#.S..P']]},
+ {title:'Ingatan Es',zone:'salju',color:'#bceaff',actor:'Yuki-onna',item:'kristal',
+ plot:'Di puncak, suara Guru terdengar dari dalam es. “Kalau mereka tahu laut sedang naik, siapa yang akan tetap tinggal?” Kumpulkan kristal untuk mendengar sisanya.',
+ rule:'Sekali geser, ninja meluncur sampai menabrak dinding atau batu bulat. Ambil kristal di sepanjang lintasan. Akhiri di gerbang.',
+ mid:'Yuki-onna menutup jalur pulang. “Lihat sendiri apa yang dikorbankan Guru.” Saat dia membekukan lantai, jangan berhenti di petak merah.',
+ win:'Kristal terakhir memutar suara Nara. “Aku yang membuka bendungan. Kalau tidak, seluruh desa tenggelam.” Segel ketiga menghangat di telapak tanganmu.',
+ rooms:[
+  ['1..#..G','.#....#','...O...','##...#.','...#..2','.#.O.#.','S...3..'],
+  ['G..#..1','.#.O#..','..O...#','2#..#..','..#...3','.#..O#.','...S...']]},
+ {title:'Pintu Air',zone:'pantai',color:'#70e2dc',actor:'Gurita',item:'rantai',
+ plot:'Di balik karang, Nara menahan roda pintu air sendirian. Jika ia melepaskannya, gelombang akan menyapu rumah-rumah di hilir.',
+ rule:'Putus semua rantai. Jembatan kayu bergantian tenggelam tiap giliran. Petak merah tidak aman saat langkahmu berakhir. Tunggu di darat.',
+ mid:'Gurita menarik tiga rantai terakhir. “Buktikan kau bisa mengendalikan arus.” Hindari sapuan tentakel merah dan seberangi jembatan saat aman.',
+ win:'Gurita melepaskan roda. Nara menggenggam tanganmu. “Keempat segel ini bisa membuka kanal tua atau mengunci pintu air. Kak, kita pilih yang mana?”',
+ rooms:[
+  ['..1G#..','.#..#2.','a##b##a','...#...','.#...#.','b##a##b','S..#..3'],
+  ['1.#G#.2','..a.b..','b##.##a','.#...#.','..b#a..','.##.##.','3.aS...']]}
+];
+const QUEST_ENDINGS=[
+ ['Kanal terbuka','Air mengalir ke sawah yang lama kering. Saat fajar, Nara kembali membunyikan kentongan tiga kali. Kali ini, seluruh desa menjawab.'],
+ ['Penjaga baru','Pintu air tertutup. Kau dan Nara menggantung empat segel di menara. Mulai malam itu, setiap keluarga bergiliran menjaga bendungan.']
 ];
 function storyProgress(raw){
-  const source=Array.isArray(raw?.records)?raw.records:[], records=[];
-  let unlocked=true;
-  for(let i=0;i<STORY_CHAPTERS.length;i++){
-    const r=source[i]||{}, cleared=unlocked&&r.cleared===true;
+  const records=[];let unlocked=true;
+  for(let i=0;i<4;i++){
+    const r=raw?.records?.[i]||{},cleared=unlocked&&r.cleared===true;
     records.push({cleared,checkpoint:unlocked&&!cleared&&r.checkpoint===true,deaths:unlocked&&Number.isSafeInteger(r.deaths)?clamp(r.deaths,0,999999):0});
     unlocked=cleared;
   }
-  return {records};
+  return {records,endings:unlocked?[0,1].filter(i=>Array.isArray(raw?.endings)&&raw.endings.includes(i)):[]};
 }
-class StoryGate extends Ob {
-  constructor(w,x){super(w,x);this.zone=w.story.chapter.zone;}
-  touch(){return false;}
-  right(){return this.x+35;}
-  draw(r){
-    const x=this.x, color=this.w.story.chapter.color;
-    for(const a of [x-14,x+14]){r.px(a,GY-42,5,42,'#592b30');r.px(a+1,GY-42,2,42,'#d96b50');r.px(a-2,GY-4,9,4,'#4c4052');}
-    r.px(x-22,GY-47,47,6,'#4e2731');r.px(x-24,GY-49,51,3,color);r.px(x-19,GY-35,41,3,'#d96b50');r.px(x-4,GY-39,12,10,'#483344');r.px(x-2,GY-37,8,6,color);
-    r.glow(x+2,GY-27,18,'rgba(255,220,130,');r.label(x+2,GY-56,'SEGEL',color,4.5);
+const QUEST_DIRS=[[0,-1,'Atas'],[1,0,'Kanan'],[0,1,'Bawah'],[-1,0,'Kiri'],[0,0,'Tunggu']];
+function questRoom(index,phase){
+  const c=STORY_CHAPTERS[index],tiles=c.rooms[phase].join(''),portals=[];
+  for(let p=0;p<49;p++)if(tiles[p]==='P')portals.push(p);
+  const n=tiles.replace(/[^1-4]/g,'').length;
+  return {index,phase,c,tiles,portals,n,goal:(1<<n)-1,period:[6,4,4,6][index],initial:{p:tiles.indexOf('S'),turn:0,mask:0}};
+}
+function questDanger(room,p,turn){
+  const x=p%7,y=Math.floor(p/7),tile=room.tiles[p],t=turn%room.period;
+  if(tile==='#'||tile==='G'||tile==='S')return false;
+  if(room.index===0)return y===[1,2,3,4,3,2][t]||(room.phase&&x===[5,4,3,2,3,4][t]);
+  if(room.index===1)return room.phase && (x+2*y+t)%4===1;
+  if(room.index===2)return room.phase && (x+y+t)%4===2;
+  return (tile==='a'&&t%2===0)||(tile==='b'&&t%2===1)||(room.phase&&y===[1,2,3,4,5,4][t]&&x!==3);
+}
+function questCount(mask){let n=0;while(mask){n+=mask&1;mask>>=1;}return n;}
+function questMove(room,state,dir){
+  const [dx,dy]=QUEST_DIRS[dir],turn=state.turn+1,path=[state.p];
+  let p=state.p,mask=state.mask,wrong=false,warp=false;
+  if(dir!==4){
+    do{
+      const x=p%7+dx,y=Math.floor(p/7)+dy;
+      if(x<0||x>6||y<0||y>6||room.tiles[y*7+x]==='#')break;
+      p=y*7+x;path.push(p);
+      const tile=room.tiles[p],id=Number(tile);
+      if(id>0&&!(mask&(1<<(id-1)))){
+        if(room.index===1 && id!==questCount(mask)+1){mask=0;wrong=true;}
+        else mask|=1<<(id-1);
+      }
+      if(tile==='P'){p=room.portals.find(q=>q!==p);warp=true;path.push(p);break;}
+      if(room.index!==2||tile==='O'||tile==='G')break;
+    }while(true);
+    if(path.length===1)return null;
   }
+  return {p,turn,mask,path,wrong,warp,hit:!!questDanger(room,p,turn),win:mask===room.goal&&room.tiles[p]==='G'};
 }
-function storyWorld(index,checkpoint=false,listener=null,headless=false){
-  const chapter=STORY_CHAPTERS[index], base=index*ZONE_LEN;
-  const w=new World(chapter.seed,{noDirector:true,speed:chapter.speed,listener,headless});
-  const a=w.story={index,chapter,base,fromCheckpoint:checkpoint,reached:checkpoint,gate:null,boss:null,finished:false};
-  w.player.x=w.player.prevX=base+(checkpoint?STORY_CP+8:STORY_START);
-  if(!checkpoint){
-    for(const [kind,at,variant] of chapter.traps){
-      const obs=TRAP_DEFS[kind].build(w,base+at,chapter.speed,variant);
-      for(const o of obs){o.trapType=kind;o.zone=chapter.zone;w.obstacles.push(o);}
+// A hint searches the same transitions the player uses, including time and lantern order.
+function questHint(room,from){
+  const queue=[{s:from,first:-1,dist:0}],seen=new Set();
+  for(let i=0;i<queue.length;i++){
+    const {s,first,dist}=queue[i],key=(s.mask*room.period+s.turn%room.period)*49+s.p;
+    if(seen.has(key))continue;seen.add(key);
+    for(let d=0;d<5;d++){
+      const m=questMove(room,s,d);if(!m||m.hit)continue;
+      const f=first===-1?d:first;
+      if(m.win)return {dir:f,dist:dist+1};
+      queue.push({s:m,first:f,dist:dist+1});
     }
   }
-  const shrine=new Checkpoint(w,base+STORY_CP);shrine.trapType='checkpoint';
-  if(checkpoint)shrine.set('on');
-  w.obstacles.push(shrine);
-  a.boss=new Boss(w,base+STORY_BOSS,chapter.zone);a.boss.trapType='boss';w.obstacles.push(a.boss);
-  return w;
+  return null;
+}
+// Board painter. Red tiles forecast the landing on the NEXT turn.
+function paintQuest(game,ts){
+ const {room:r,s,canvas}=game,g=canvas.getContext('2d'),i=r.index,t=game.e.reduced?0:ts/1000;
+ g.imageSmoothingEnabled=false;
+ const ink='#130f21',gold='#ffcd62',white='#fff4cf',a=r.c.color;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
+ const dot=(x,y,d,c)=>{for(let h=-d;h<=d;h++){let w=Math.round(Math.sqrt(d*d-h*h));rect(x-w,y+h,w*2+1,1,c);}};
+ const sky=['#253657','#662d52','#436391','#234363'][i],ground=['#476354','#7f4c51','#5a89af','#43677d'][i];
+ rect(0,0,210,260,ink);rect(0,0,210,53,sky);
+ for(let j=0;j<34;j++)rect((j*73)%210,(j*j*7)%43,1,1,j%2?a:white);
+ dot(168,18,13,a+'55');dot(168,18,10,white);
+ const b=PixelRenderer.layers.biomes[r.c.zone];
+ for(let l of [b.hills,b.mid,b.front,b.midE])if(l)g.drawImage(l,0,106,210,70,0,6,210,47);
+ rect(0,6,210,47,'#20133240');
+ if(r.phase)drawBoss({px:(x,y,w,h,c)=>rect(x,y-GY+51,w,h,c)},r.c.zone,90,t,0,0,'idle');
+ else for(let x of [12,190]){
+   rect(x+2,0,2,18,ink);rect(x-2,13,10,16,ink);rect(x-4,16,14,10,'#e76142');rect(x-1,16,8,10,gold);rect(x+2,29,2,6,'#ef7554');
+ }
+ rect(4,55,202,202,a+'80');rect(5,56,200,200,ink);
+ for(let p=0;p<49;p++){
+   const x=7+p%7*28,y=58+Math.floor(p/7)*28,k=r.tiles[p],n=Number(k),red=questDanger(r,p,s.turn+1);
+   const box=(u,v,w,h,c)=>rect(x+u,y+v,w,h,c);
+   box(0,0,27,27,ground);box(0,0,27,1,a+'77');box(0,24,27,3,'#140f223c');
+   if(p%2)box(0,0,27,26,'#fff8cc0c');
+   for(let j=1;j<5;j++)box(2+(p*5+j*11)%20,3+(p*3+j*13)%20,j,1,a+'44');
+   if(k==='#'){
+     box(0,0,28,28,ink);
+     if(i===0){
+       for(let j=0;j<3;j++){
+        const u=2+j*9,v=(p+j)%4;box(u,v,6,26-v,'#205143');box(u,v,2,26-v,'#47835a');
+        for(let h=v;h<25;h+=10)box(u-1,h,8,2,'#79ad61');
+        box(u+2,v+4,6,2,'#5da44c');box(u+6,v+2,3,2,'#89c567');
+       }
+     }else if(i===1){
+       box(4,10,20,13,'#78363f');box(9,12,10,9,gold);box(13,12,2,9,ink);box(9,16,10,1,ink);
+       for(let j=0;j<4;j++)box(7-j*2,2+j*2,14+j*4,2,j%2?'#573653':'#a55359');
+     }else if(i===2){
+       box(3,8,21,15,'#435d86');box(7,3,14,17,'#748fbf');box(3,6,21,5,'#d7f5ff');box(6,3,14,5,'#fff');box(5,10,3,6,'#a8dafe');
+     }else{
+       box(0,0,28,28,'#153657');for(let j=0;j<4;j++)box(2+(p*7+j*5)%16,3+j*6,8,2,j%2?'#22688e':'#4c9abc');
+     }
+     continue;
+   }
+   if(k==='a'||k==='b')for(let j=0;j<4;j++){box(1,1+j*7,25,5,'#b07b50');box(2,1+j*7,22,1,gold);}
+   if(red){
+     box(0,0,27,27,'#ff6260');box(2,2,23,23,'#9f3046');
+     for(let j=0;j<3;j++){box(3+j*7,22,4,2,'#fc8071');box(5+j*7,20,4,2,'#fc8071');}
+     if(!n||s.mask&(1<<(n-1))){box(12,5,3,8,white);box(12,15,3,3,white);}
+   }
+   if(k==='G'){
+     const ready=s.mask===r.goal,c=ready?'#77ffb6':'#ff8259';
+     box(4,6,19,19,ink);box(6,6,15,17,ready?'#309667':'#61363e');
+     for(let u of [4,19])box(u,5,4,20,c);
+     box(1,2,25,4,ink);box(2,5,23,3,c);box(1,10,25,2,c);
+     if(!ready){box(11,14,5,7,ink);box(10,16,7,5,gold);}
+     else {box(12,14,3,8,white);box(10,15,7,2,white);}
+   }
+   if(k==='O'){dot(x+13,y+14,9,'#243850');dot(x+13,y+12,7,'#a0bbc0');box(9,8,6,2,white);}
+   if(k==='P'){for(let j=0;j<4;j++)dot(x+13,y+13,10-j*3,['#e3adff','#6227a6','#c05fff',ink][j]);box(11+8*Math.sin(t*3),11+8*Math.cos(t*3),4,4,white);}
+   if(n && !(s.mask&(1<<(n-1)))){
+     if(i===0){
+       box(3,6,21,15,ink);box(4,7,19,12,white);
+       for(let j=0;j<6;j++){box(4+j,7+j,2,1,'#bc8354');box(21-j,7+j,2,1,'#bc8354');}
+       dot(x+13,y+13,3,'#ca4938');
+     }else if(i===1){
+       box(9,2,10,22,ink);box(4,5,20,16,ink);box(6,6,16,14,gold);
+       g.fillStyle=ink;g.font='bold 13px monospace';g.textAlign='center';g.fillText(k,x+14,y+18);
+     }else if(i===2){
+       for(let j=-10;j<=10;j++){let w=7-Math.floor(Math.abs(j)*.7);box(13-w,13+j,2*w+1,1,'#45f6fb');box(13-w,13+j,w,1,white);}
+     }else for(let j=0;j<2;j++){dot(x+10+j*6,y+9+j*8,6,gold);dot(x+10+j*6,y+9+j*8,3,ink);}
+   }else if(n&&!red){box(9,14,4,3,gold);for(let j=0;j<6;j++)box(12+j,15-j,2,2,gold);}
+ }
+ const m=game.motion,f=m&&!game.e.reduced?clamp((ts-m.ts)/m.duration,0,1):1;
+ const from=f<1?m.from:s.p,u=s.warp?(f<.5?0:1):1-(1-f)**2;
+ const x=9+28*lerp(from%7,s.p%7,u),y=58+28*lerp(Math.floor(from/7),Math.floor(s.p/7),u);
+ rect(x+1,y+21,21,4,'#0c132aa0');rect(x,y+24,23,2,'#9fffe1');
+ g.drawImage(outfit(game.e.dojo.skin).n_runA,Math.round(x),Math.round(y-1-3*Math.sin(Math.PI*f)),24,24);
+ rect(x+8,y-4,8,2,gold);rect(x+10,y-2,4,2,gold);
 }
 class StoryMode {
-  constructor(e){
-    this.e=e;this.$=id=>document.getElementById(id);this.p=storyProgress(Store.get(STORY_KEY,null));this.selected=0;
-    const on=(id,fn)=>this.$(id).addEventListener('click',fn);
-    on('bStory',()=>this.open());on('storyBack',()=>e.toMenu());on('storyMapBack',()=>this.mapFromRun());on('storyResultMenu',()=>e.toMenu());
-    for(let i=0;i<4;i++)on('storyCh'+i,()=>{if(this.isOpen(i)){this.selected=i;this.refresh();}});
-    on('storyPlay',()=>this.start(this.selected,this.p.records[this.selected].checkpoint));
-    on('storyStartFresh',()=>this.start(this.selected,false));
-    on('storyRetry',()=>this.retry());on('storyRetryFresh',()=>this.retry(true));
-    on('storyNext',()=>{const n=e.world.story.index+1;if(e.world.story.finished&&this.isOpen(n))this.openNext(n);});
-    on('storyReplay',()=>this.start(e.world.story.index,false));
+ constructor(e){
+  this.e=e;const $=this.$=e.ui.$;this.p=storyProgress(Store.get(STORY_KEY,null));
+  const on=(id,fn)=>$(id).addEventListener('click',()=>{e.audio.unlock();fn();});
+  on('bStory',()=>this.open());on('storyBack',()=>e.toMenu());on('storyMapBack',()=>this.open(this.selected));
+  for(let i=0;i<4;i++)on('storyCh'+i,()=>this.open(i));
+  on('storyPlay',()=>this.start(this.selected,+this.p.records[this.selected].checkpoint));
+  on('storyStartFresh',()=>this.start(this.selected,0));
+  on('storyNext',()=>this.primary?.());on('storyRetry',()=>this.secondary?.());
+  on('qBack',()=>this.open(this.selected));on('qRetry',()=>this.start(this.selected,this.room.phase));
+  on('qHelp',()=>this.hint());on('qUndo',()=>this.undo());
+  for(let d=0;d<5;d++)on('qDir'+d,()=>this.move(d));
+  const cv=this.canvas=$('questBoard');cv.width=210;cv.height=260;
+  cv.addEventListener('pointerdown',ev=>{
+   if(ev.isPrimary===false)return;
+   this.tap={x:ev.clientX,y:ev.clientY,id:ev.pointerId};cv.setPointerCapture?.(ev.pointerId);
+  });
+  cv.addEventListener('pointercancel',()=>this.tap=null);
+  cv.addEventListener('pointerup',ev=>{
+   const a=this.tap;if(!a||ev.pointerId!==a.id)return;this.tap=null;
+   const dx=ev.clientX-a.x,dy=ev.clientY-a.y;
+   if(Math.max(Math.abs(dx),Math.abs(dy))>13)return this.move(Math.abs(dx)>Math.abs(dy)?dx>0?1:3:dy>0?2:0);
+   const b=cv.getBoundingClientRect(),x=Math.floor(((a.x-b.left)*210/b.width-7)/28),y=Math.floor(((a.y-b.top)*260/b.height-58)/28);
+   const d=QUEST_DIRS.findIndex(([u,v])=>x===this.s.p%7+u&&y===Math.floor(this.s.p/7)+v);
+   if(d>=0)this.move(d);
+  });
+ }
+ key(ev){
+  if(ev.code==='Escape')return this.open(this.selected);
+  const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Space','KeyW','KeyD','KeyS','KeyA','Period'].indexOf(ev.code);
+  if(d<0)return;
+  ev.preventDefault();if(!ev.repeat)this.move(d%5);
+ }
+ isOpen(i){return Number.isInteger(i)&&i>=0&&i<4&&(i===0||this.p.records[i-1].cleared);}
+ save(){Store.set(STORY_KEY,this.p);}
+ get count(){return this.p.records.filter(r=>r.cleared).length;}
+ open(index=Math.min(this.count,3)){
+  if(!this.isOpen(index))return;
+  if(this.e.state==='quest')this.e.toMenu();
+  this.selected=index;
+  this.e.ui.show('storyMap');
+  const $=this.$,c=STORY_CHAPTERS[index],r=this.p.records[index];
+  $('storyCount').textContent=this.count+'/4 segel · '+this.p.endings.length+'/2 akhir cerita';
+  $('storyMeter').style.width=25*this.count+'%';
+  for(let i=0;i<4;i++){
+   const b=$('storyCh'+i),z=this.p.records[i];
+   b.disabled=!this.isOpen(i);b.setAttribute('aria-pressed',String(index===i));b.setAttribute('data-cleared',String(z.cleared));
+   $('storyStatus'+i).textContent=z.cleared?'SELESAI':b.disabled?'TERKUNCI':z.checkpoint?'CEK POIN':'TERBUKA';
   }
-  isOpen(i){return Number.isInteger(i)&&i>=0&&i<4&&(i===0||this.p.records[i-1].cleared);}
-  save(){Store.set(STORY_KEY,this.p);}
-  get count(){return this.p.records.filter(r=>r.cleared).length;}
-  open(preferred){
-    this.selected=this.isOpen(preferred)?preferred:Math.min(3,this.count);
-    this.e.ui.show('storyMap');this.refresh();
+  $('storyChapter').textContent='Bab '+(index+1)+' · '+c.title;
+  $('storyPlot').textContent=c.plot;$('storyBoss').textContent=c.rule;
+  $('storyAttempts').textContent='Penjaga · '+c.actor+'  /  Gagal '+r.deaths+'×';
+  $('storyPlay').textContent=r.checkpoint?'LANJUT':r.cleared?'MAIN LAGI':'MULAI BAB';
+  $('storyStartFresh').hidden=!r.checkpoint;
+  $('storySaveNote').textContent=Store.persisted(STORY_KEY)?'Progres tersimpan di browser ini.':'Progres hanya bertahan selama sesi ini.';
+ }
+ start(index,phase=0){
+  if(!this.isOpen(index))return;
+  this.selected=index;this.room=questRoom(index,phase);this.s=this.room.initial;
+  this.history=[];this.tap=this.motion=null;this.e.input.clear();
+  this.e.state='quest';this.e.ui.show('quest');this.e.audio.play('ui');
+  this.$('qTitle').textContent='0'+(index+1)+'  /  '+(phase?this.room.c.actor:this.room.c.title);
+  this.$('qRule').textContent=this.room.c.rule;
+  this.$('quest').style.setProperty?.('--accent',this.room.c.color);
+  this.status();this.draw(performance.now());
+ }
+ status(note){
+  const $=this.$,r=this.room,s=this.s,n=questCount(s.mask);
+  $('qCount').textContent=n+'/'+r.n+' '+r.c.item+' · '+s.turn+' langkah';
+  $('qUndo').disabled=!this.history.length;
+  $('qNote').textContent=note||(n===r.n?'Gerbang terbuka! Tuju gerbang hijau.':r.index===1?'Tuju lentera '+(n+1)+(r.phase?' · Hindari merah!':' lalu ke gerbang.'):r.phase?'Jangan berhenti di petak merah.':'Geser di papan atau tekan tombol arah.');
+ }
+ hint(){
+  const h=questHint(this.room,this.s);
+  this.status(h?'Petunjuk · '+QUEST_DIRS[h.dir][2]+'  ('+h.dist+' langkah lagi)':'Jalan buntu. Mundur atau ulangi arena.');
+ }
+ undo(){
+  if(!this.history.length)return;
+  this.s=this.history.pop();this.motion=null;this.status();
+ }
+ move(d){
+  if(this.e.state!=='quest')return;
+  const r=this.room,old=this.s,m=questMove(r,old,d);if(!m)return this.status('Jalur tertutup. Coba arah lain.');
+  const record=this.p.records[r.index];
+  if(m.hit){
+   record.deaths++;this.save();
+   return this.dialog(['Tersorot!','Terkena dentuman!','Membeku!','Tersapu arus!'][r.index],
+    ['Sorot bergerak setiap giliran. Pilih petak yang tidak merah atau tunggu di tempat aman.','Perhatikan warna di ujung portal. Daruma bisa menyerang di sisi seberang.','Kau boleh melintasi es merah, asal berhenti di tempat aman.','Tunggu di daratan sampai jembatan aman. Periksa juga tempatmu berdiri.'][r.index],
+    'COBA LAGI',()=>this.start(r.index,r.phase),'MUNDUR',()=>{this.e.state='quest';this.e.ui.show('quest');this.status('Langkah dibatalkan. Coba arah lain.');});
   }
-  openNext(index){this.e.toMenu();this.open(index);}
-  mapFromRun(){const i=this.e.world.story?.index;this.e.toMenu();this.open(i);}
-  refresh(){
-    const $=this.$, c=STORY_CHAPTERS[this.selected],r=this.p.records[this.selected];
-    $('storyCount').textContent=this.count+'/4 segel ditemukan';
-    $('storyMeter').style.width=25*this.count+'%';
-    for(let i=0;i<4;i++){
-      const record=this.p.records[i], b=$('storyCh'+i);
-      b.disabled=!this.isOpen(i);b.setAttribute('aria-pressed',String(this.selected===i));
-      $('storyStatus'+i).textContent=record.cleared?'SELESAI':!this.isOpen(i)?'TERKUNCI':record.checkpoint?'CEK POIN':'TERBUKA';
-      b.setAttribute('data-cleared',String(record.cleared));
-    }
-    $('storyChapter').textContent='BAB '+(this.selected+1)+' · '+c.title;
-    $('storyPlot').textContent=c.plot;
-    $('storyBoss').textContent='Bos: '+BOSS_DEFS[c.zone].name;
-    $('storyAttempts').textContent=r.deaths+' kali gagal di bab ini';
-    $('storyPlay').textContent=r.checkpoint?'LANJUT CEK POIN':r.cleared?'MAIN LAGI':'MULAI BAB';
-    $('storyStartFresh').hidden=!r.checkpoint;
-    $('storySaveNote').textContent=Store.persisted(STORY_KEY)?'Progres cerita tersimpan di browser ini, terpisah dari Dojo dan Arena.':'Progres cerita dalam sesi ini; penyimpanan lokal tidak tersedia.';
+  this.history.push(old);this.s=m;this.motion={ts:performance.now(),duration:r.index===2?230:115,from:old.p};
+  this.e.audio.play(m.mask>old.mask?'coin':'ui');
+  if(!m.win)return this.status(m.wrong?'Urutan keliru. Mulai lagi dari lentera 1.':m.warp?'Pusaran membawamu ke sisi lain.':m.mask===old.mask&&m.turn&&r.tiles[m.p]==='G'?'Gerbang terkunci. Lengkapi misi dulu.':undefined);
+  if(!r.phase){
+   record.checkpoint=!record.cleared;this.save();
+   return this.dialog(r.c.actor,r.c.mid,'HADAPI PENJAGA',()=>this.start(r.index,1));
   }
-  start(index,checkpoint=false){
-    if(!this.isOpen(index))return;
-    const e=this.e;e.arena.seq++;e.input.clear();e.audio.unlock();
-    const w=storyWorld(index,checkpoint,(t,d)=>e.onEvent(t,d));
-    e.world=w;e.particles.clear();e.acc=e.shake=e.hitstop=e.captureTime=e.ringCount=0;e.timeScale=1;e.camX=e.prevCam=w.player.x-e.playerSX;
-    e.zoneIdx=index;e.cursedUi=false;for(const id of ['tJump','tSlide'])document.getElementById(id).classList.remove('cursed');e.bestAnnounced=true;e.state='play';e.paused=false;e.lastTs=performance.now();e.ui.show(null);
-    this.hud(w);e.ui.toast(checkpoint?'CEK POIN · SIAP MELAWAN BOS':'BAB '+(index+1)+' · '+w.story.chapter.title.toUpperCase(),1.7);
-  }
-  eligible(w){return !w.practice&&!w.invincible;}
-  step(w){
-    const a=w.story;
-    if(w.dead||a.finished)return;
-    if(!a.reached&&w.player.x>=a.base+STORY_CP+5){
-      a.reached=true;
-      if(this.eligible(w)&&!this.p.records[a.index].cleared){this.p.records[a.index].checkpoint=true;this.save();}
-      this.e.audio.play('coin');this.e.ui.toast(this.eligible(w)&&Store.persisted(STORY_KEY)&&!this.p.records[a.index].cleared?'CEK POIN BOS · TERSIMPAN':'CEK POIN BOS',1.5);
-    }
-    if(!a.gate && w.bossesBeaten===1){
-      a.gate=new StoryGate(w,w.player.x+w.speed*1.05);w.obstacles.push(a.gate);
-    }
-    if(a.gate&&w.player.x>=a.gate.x+3){this.complete(w);}
-  }
-  hud(w){
-    const a=w.story,$=this.$;
-    const boss=w.activeBoss, label=boss?'BOS · '+boss.hp+'/'+boss.hpMax:a.gate?'AMBIL SEGEL':a.reached?'CEK POIN · BOS':'TUJU CEK POIN';
-    const progress=boss?0.62+0.33*(1-boss.hp/boss.hpMax):a.gate?0.98:a.reached?0.62:0.62*clamp((w.player.x-a.base-STORY_START)/(STORY_CP-STORY_START),0,1), pct=Math.floor(progress*100);
-    const key=label+'|'+pct;if(a.hudKey===key)return;a.hudKey=key;
-    $('storyHudTitle').textContent='BAB '+(a.index+1)+' / 4';$('storyHudInfo').textContent=label;$('storyHudFill').style.width=pct+'%';
-  }
-  failed(w,d){
-    const a=w.story,r=this.p.records[a.index];
-    if(this.eligible(w)){r.deaths=Math.min(999999,r.deaths+1);this.save();}
-    a.loss=TRAP_NAMES[d.cause]||d.cause;
-  }
-  complete(w){
-    const e=this.e,a=w.story,r=this.p.records[a.index];if(a.finished||w.dead||w.bossesBeaten!==1)return;
-    a.finished=true;const valid=this.eligible(w);if(valid){r.cleared=true;r.checkpoint=false;this.save();}
-    e.input.clear();e.state='over';e.paused=false;e.overT=0;e.audio.play('best');e.ui.el.toast.hidden=true;e.ui.toastT=0;
-    this.result(true,valid);
-  }
-  result(won,valid=this.eligible(this.e.world)){
-    const w=this.e.world,a=w.story,r=this.p.records[a.index],$=this.$;
-    $('storyResultTitle').textContent=won?(valid?(a.index===3?'CERITA TAMAT!':'SEGEL DITEMUKAN'):'LATIHAN SELESAI'):'COBA LAGI';
-    $('storyResultChapter').textContent='BAB '+(a.index+1)+' · '+a.chapter.title;
-    $('storyResultText').textContent=won?(valid?a.chapter.win:'Mode debug: bab tidak dibuka dan progres tidak berubah.'):'Kena '+a.loss+'. '+(a.reached?'Cek poin sebelum bos sudah dicapai.':'Jangan menyerah, coba pola yang lain.');
-    $('storyResultStat').textContent=this.count+'/4 segel · '+r.deaths+' kali gagal di bab ini';
-    $('storyNext').hidden=!(won&&valid&&a.index<3&&this.isOpen(a.index+1));
-    $('storyRetry').hidden=won;$('storyRetryFresh').hidden=won||!a.reached;$('storyReplay').hidden=!won;
-    $('storyRetry').textContent=a.reached&&valid?'ULANG CEK POIN':'ULANG BAB';
-    this.e.ui.show('storyResult');
-  }
-  retry(fresh=false){
-    const w=this.e.world,a=w.story;
-    this.start(a.index,!fresh&&!a.finished&&a.reached&&this.eligible(w));
-  }
+  record.cleared=true;record.checkpoint=false;this.save();
+  if(r.index===3)return this.dialog('Keputusan Nara',r.c.win,'BUKA KANAL',()=>this.ending(0),'KUNCI PINTU',()=>this.ending(1));
+  this.dialog('Segel '+(r.index+1)+' ditemukan',r.c.win,'BAB BERIKUTNYA',()=>this.open(r.index+1));
+ }
+ ending(k){
+  if(!this.p.endings.includes(k))this.p.endings.push(k);this.save();
+  this.dialog(...QUEST_ENDINGS[k],'ULANG FINALE',()=>this.start(3,1));
+ }
+ dialog(title,plot,button,action,alt,second){
+  this.e.toMenu();this.e.ui.show('storyResult');
+  const $=this.$;this.primary=action;this.secondary=second;
+  $('storyResultChapter').textContent='BAB 0'+(this.selected+1)+' · '+this.room.c.title;
+  $('storyResultTitle').textContent=title;$('storyResultText').textContent=plot;
+  $('storyResultStat').textContent=this.count+'/4 segel · '+this.p.endings.length+'/2 akhir cerita';
+  $('storyNext').hidden=false;$('storyNext').textContent=button;
+  $('storyRetry').hidden=!alt;$('storyRetry').textContent=alt||'';
+ }
+ draw(ts){paintQuest(this,ts);}
 }
 
 // ---------------- GameEngine ----------------
@@ -3624,7 +3801,6 @@ class GameEngine {
   }
   start() { this.input.clear(); this.audio.unlock(); Store.set('ns_cp', null); this.newWorld(); this.dojo.begin(this.world); this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); }
   fresh() {
-    if(this.world?.story)return this.story.retry(true);
     if(this.world?.training)return this.training.start();
     const race = this.world?.arena;
     if (race) return this.arena.run(race.target?race.day:raceDay(), race.target);
@@ -3636,7 +3812,7 @@ class GameEngine {
     this.world = w; this.particles.clear(); this.acc = 0; this.shake = 0; this.hitstop = 0; this.camX = this.prevCam = w.player.x - this.playerSX; this.zoneIdx = 0; this.captureTime = this.ringCount = 0; this.bestAnnounced = false; this.prevBest = this.scores.best;
     this.state = 'play'; this.paused = false; this.ui.show(null); this.lastTs = performance.now(); this.ui.toast('TANTANGAN HARIAN ' + Daily.label(), 1.6);
   }
-  restart() { if(this.world?.story)return this.story.retry(); if (this.state === 'play') this.dojo.record(this.world, 'restart'); const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.fresh(); }
+  restart() { if (this.state === 'play') this.dojo.record(this.world, 'restart'); const cp = this.state !== 'menu' && this.world && this.world.checkpoint; if (cp) return this.resume(cp); this.fresh(); }
   savedCheckpoint() { const cp = Store.get('ns_cp', null); return cp && cp.dir && typeof cp.x === 'number' ? cp : null; }
   continueSaved() { const cp = this.savedCheckpoint(); if (cp) this.resume(cp); else this.start(); }
   /** Rebuild the run from a checkpoint: same seed, director state restored, so the course after it is identical. */
@@ -3706,7 +3882,6 @@ class GameEngine {
       startX: w.player.x, startY: w.player.y, effect: IMPACTS[d.cause] || IMPACTS.spike,
       type: d.anim, vy: d.anim === 'fall' ? 40 : (d.anim === 'flat' ? 0 : -330), rot: 0, y: w.player.y, x: w.player.x };
     if (!silent) { this.audio.play(d.anim === 'burnt' ? 'explode' : 'hit'); this.audio.play('death'); }
-    if(w.story){this.story.failed(w,d);return;}
     if(w.arena) { this.arena.finish(w,false); this.ui.refreshStats(); this.replayT=0; return; }
     if(w.practice){this.overInfo={daily:null,cp:null,causeName:TRAP_NAMES[d.cause]||d.cause,score,best:sm.best,deaths:sm.deaths,newBest:false,msg:'Latihan · rekor dan progres tidak berubah.'};this.replayT=0;return;}
     sm.deaths++; const prevBest = this.prevBest; const newBest = score > sm.best; if (newBest) sm.best = score;
@@ -3730,23 +3905,24 @@ class GameEngine {
   frame(ts) {
     let dt = (ts - (this.lastTs || ts)) / 1000; this.lastTs = ts; if (!(dt >= 0)) dt = 0; dt = Math.min(dt, 0.1);
     this.debug.tick(dt); this.ui.tick(dt);
+    if(this.state==='quest'){this.music.playing=true;this.music.setZone(this.story.room.c.zone);this.story.draw(ts);return;}
     const w = this.world;
     if (this.state === 'menu') { this.menuT += dt; w.input.jumpHeld = false; w.speed = 90; w.player.anim += dt * 0.7; w.player.x += 70 * dt; this.camX = w.player.x - this.LW * 0.3; this.prevCam = this.camX; this.particles.update(dt); }
     else if (this.state === 'play' && !this.paused) {
       this.input.feed(w); this.acc += dt; let n = 0;
-      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; if(w.arena) this.arena.step(w); else {w.step(STEP);if(w.story&&this.state==='play')this.story.step(w);} this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if(w.training?.step===TRAINING_TASKS.length)this.training.finish(); if (w.dead || this.state !== 'play') { this.acc = 0; break; } }
+      while (this.acc >= STEP && n < 24) { this.prevCam = this.camX; if(w.arena) this.arena.step(w); else w.step(STEP); this.camX = w.player.x - this.playerSX; this.acc -= STEP; n++; if(w.training?.step===TRAINING_TASKS.length)this.training.finish(); if (w.dead || this.state !== 'play') { this.acc = 0; break; } }
       this.particles.update(dt);
       if (!this.bestAnnounced && this.prevBest > 0 && w.score > this.prevBest) { this.bestAnnounced = true; this.audio.play('best'); this.ui.toast('REKOR BARU!'); }
-        if (w.arena) this.arena.clock(w.arena); else if(w.story)this.story.hud(w);else this.dojo.record(w);
+        if (w.arena) this.arena.clock(w.arena); else this.dojo.record(w);
       this.ui.hud(w.score);
       const cursed = w.curseT > 0; if (cursed !== this.cursedUi) { this.cursedUi = cursed; document.getElementById('tJump').classList.toggle('cursed', cursed); document.getElementById('tSlide').classList.toggle('cursed', cursed); }
     } else if (this.state === 'dying') {
       if (this.hitstop > 0) this.hitstop -= dt;
       else { this.dieT += dt; const sdt = dt * (this.dieT < 0.5 ? 0.35 : 1); this.updateDeathAnim(sdt); this.particles.update(sdt); }
-      if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; if(w.story)this.story.result(false);else this.ui.gameOver(this.overInfo); }
-    } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); if(!w.training&&!w.story)this.drawReplay(dt); }
+      if (this.dieT > 1.05) { this.state = 'over'; this.overT = 0; this.ui.gameOver(this.overInfo); }
+    } else if (this.state === 'over') { this.overT += dt; this.particles.update(dt); if(!w.training)this.drawReplay(dt); }
     this.music.playing = (this.state === 'play' && !this.paused) || this.state === 'menu';
-    { const z = w.story?w.story.index:Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.el.toast.hidden = true; this.ui.toastT = 0; this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
+    { const z = Math.floor(Math.max(0, w.player.x) / ZONE_LEN); if (z !== this.zoneIdx) { if (this.state === 'play' && z > this.zoneIdx) { this.ui.el.toast.hidden = true; this.ui.toastT = 0; this.audio.play('zone'); } this.zoneIdx = z; } this.music.setZone(w.activeBoss && this.state === 'play' ? 'boss' : BIOMES[z % BIOMES.length].key); }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
     this.render(this.state === 'play' && !this.paused ? this.acc / STEP : 1, dt);
   }
@@ -3800,7 +3976,7 @@ class GameEngine {
     for (let i = 0; i < 5; i++) { const cx = ((i * 211 - cam * 0.06 - tt * 3) % (W + 80) + W + 80) % (W + 80) - 40, cy = 18 + (i * 37) % 60; drawBgCloud(c, cx, cy, nightAmt); }
     // parallax strips
     const L = PixelRenderer.layers, strip = (img, f, y = 0) => { const off = ((cam * f) % SW + SW) % SW; for (let x = -off; x < W; x += SW) c.drawImage(img, Math.round(x), y); };
-    const bz = w.story?{z:w.story.index,cur:w.story.chapter.zone,nxt:w.story.chapter.zone,blend:0}:biomeAt(cam + this.playerSX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
+    const bz = biomeAt(cam + this.playerSX), B0 = L.biomes[bz.cur], B1 = L.biomes[bz.nxt]; this.biome = bz;
     const layer = (key, f) => { if (B0[key]) strip(B0[key], f); if (bz.blend > 0 && B1[key]) { c.globalAlpha = bz.blend; strip(B1[key], f); c.globalAlpha = 1; } };
     strip(L.far, 0.08); layer('hills', 0.18); layer('mid', 0.32); layer('front', 0.55);
     const tn = TINT[ph.a], tn2 = TINT[ph.b], ta = lerp(tn[0], tn2[0], ph.t); if (ta > 0.01) { c.globalAlpha = ta; c.fillStyle = ph.t < 0.5 ? tn[1] : tn2[1]; c.fillRect(0, 0, W, GY); c.globalAlpha = 1; }
